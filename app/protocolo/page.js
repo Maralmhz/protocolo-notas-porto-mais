@@ -92,7 +92,7 @@ export default function ProtocoloPage() {
         <main className="notas-page">
           <div className="notas-toolbar">
             <h1 style={{ fontSize: "24px", fontWeight: "600", color: "#333", margin: 0 }}>Protocolo de Notas</h1>
-            {acessoGeral && <button onClick={abrirNovaNota} disabled={operacaoEmAndamento} style={{ padding: "10px 16px", backgroundColor: "#0B3D91", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "14px", fontWeight: "500" }}>+ Nova nota</button>
+            {acessoGeral && <button onClick={abrirNovaNota} disabled={operacaoEmAndamento} style={{ padding: "10px 16px", backgroundColor: "#0B3D91", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "14px", fontWeight: "500" }}>+ Nova nota</button>}
           </div>
           {!acessoGeral && <div style={{ marginBottom: 12, padding: 10, background: "#fff8e8", color: "#805b16", borderRadius: 6, fontSize: 13 }}>Acesso de consulta. Para cadastrar, editar ou excluir notas, é necessária a autorização geral. Cada assinatura exige o PIN próprio novamente.</div>}\n          {mensagem && <div style={{ marginBottom: 12, padding: 10, background: "#eef6ff", color: "#0B3D91", borderRadius: 6 }}>{mensagem}</div>}
           <div className="notas-search"><input type="text" placeholder="Buscar por fornecedor, NF ou observação..." value={busca} onChange={(e) => setBusca(e.target.value)} style={{ width: "100%", padding: "10px 14px", border: "1px solid #ddd", borderRadius: "6px", fontSize: "14px", boxSizing: "border-box" }} /></div>
