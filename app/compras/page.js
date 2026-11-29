@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AuthGate from '../components/AuthGate';
+import MenuPrincipal from '../components/MenuPrincipal';
 
 const emptyItem = () => ({ description: '', quantity: '1', price: '' });
 const money = value => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
@@ -32,7 +33,7 @@ export default function Compras() {
     if (!window.confirm('Limpar todos os dados desta ordem de compra?')) return;
     setDate(today()); setBuyer(''); setPlate(''); setSupplier(''); setFreight(''); setItems([emptyItem()]);
   }
-  return <AuthGate><div className="purchase-page">
+  return <AuthGate><><MenuPrincipal /><div className="purchase-page">
     <div className="purchase-tools">
       <Link href="/">← Início</Link>
       <button type="button" onClick={() => window.print()}>Imprimir / Salvar PDF</button>
@@ -70,5 +71,5 @@ export default function Compras() {
       @media(max-width:600px){.purchase-page{padding:12px}.purchase-sheet{padding:18px}.purchase-grid{grid-template-columns:1fr}h1{font-size:17px}header img{width:110px}table{min-width:580px}}
       @media print{.purchase-page{background:white;padding:0;font-size:12px}.purchase-tools,.no-print{display:none!important}.purchase-sheet{max-width:none;min-height:0;margin:0;padding:0;box-shadow:none}input,textarea{display:none!important}.print-value{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:normal;margin-top:6px;line-height:1.4}.purchase-grid{grid-template-columns:1fr 1fr;gap:14px}.purchase-table-wrap{overflow:visible}table{min-width:0;width:100%}th{background:#eee!important;color:#222!important;border-top:1px solid #999;border-bottom:1px solid #999}th.description{width:45%}th:nth-child(2){width:11%}th:nth-child(3),th:nth-child(4){width:22%}td:nth-child(4){padding-top:14px}tr{break-inside:avoid}.purchase-summary,.purchase-signature{break-inside:avoid}.purchase-signature{margin-top:75px}header img{width:135px}}
     `}</style><style jsx global>{`@page{size:A4;margin:15mm}@media print{html,body{background:white!important;margin:0!important}}`}</style>
-  </div></AuthGate>;
+  </div></></AuthGate>;
 }
