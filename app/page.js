@@ -28,6 +28,7 @@ export default function Home() {
   }, []);
 
   return (
+      <>
       <div className="portal">
         <aside className="sidebar">
           <div className="brand">
@@ -38,7 +39,7 @@ export default function Home() {
           <nav>
             <a className="selected" href="#inicio"><i>▦</i>Visão geral</a>
             <Link href="/controledeeventos"><i>◈</i>Controle de eventos</Link>
-            <Link href="/protocolo"><i>▤</i>Notas fiscais</Link>
+            <Link href="/notasfiscais"><i>▤</i>Notas fiscais</Link>
             <Link href="/ordensdecompra"><i>▧</i>Ordens de compra</Link>
             <Link href="/financeiro"><i>◫</i>Financeiro</Link>
             <Link href="/salvados"><i>◆</i>Salvados</Link>
@@ -100,5 +101,6 @@ export default function Home() {
         @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:repeat(2,1fr)}.bottom-grid{grid-template-columns:1fr}}
         @media(max-width:700px){.sidebar{width:64px;padding:18px 7px}.brand{padding:0 2px 18px;justify-content:center}.brand-logo{width:44px;height:40px;flex-basis:44px;padding:2px}.brand div:not(.brand-logo),.nav-title,.sidebar nav a:not(.selected),.side-bottom{display:none}.sidebar nav a.selected{justify-content:center;font-size:0;padding:13px 5px}.sidebar nav a.selected i{font-size:18px}.main{margin-left:64px;width:calc(100% - 64px)}.topbar{padding:0 14px;height:58px}.top-user span{display:none}.content{padding:22px 14px}.welcome{display:block}.date{display:inline-block;margin-top:14px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:22px}.stat small{line-height:1.4}.modules{grid-template-columns:1fr;gap:9px}.module-card{min-height:85px;padding:14px}.section-heading span{display:none}.bottom-grid{gap:9px}}
       `}</style>
+      </>
   );
 }
