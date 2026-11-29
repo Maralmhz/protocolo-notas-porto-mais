@@ -10,7 +10,7 @@ const modulos = [
   { nome: 'Ordens de compra', desc: 'Solicitações, peças, serviços e aprovações.', href: '/ordensdecompra', icon: '▧', tag: 'Suprimentos', active: true },
   { nome: 'Salvados', desc: 'Veículos vendidos, valores e recuperação financeira.', href: '/salvados', icon: '◆', tag: 'Patrimônio', active: true },
   { nome: 'Roubo e furto', desc: 'Controle de ocorrências, documentos e prazos.', icon: '⌕', tag: 'Em implantação', active: false },
-  { nome: 'Autorizações de reparo', desc: 'Geração e acompanhamento de autorizações em PDF.', icon: '▣', tag: 'Em implantação', active: false },
+  { nome: 'Autorizações de reparo', desc: 'Preenchimento e impressão de autorizações em PDF.', href: '/autorizacoesreparo', icon: '▣', tag: 'Documentos', active: true },
   { nome: 'Documentos internos', desc: 'Modelos, declarações e arquivos do setor.', icon: '▱', tag: 'Em implantação', active: false },
   { nome: 'Indicadores', desc: 'Produtividade, prazos, volume de trabalho e resultados.', icon: '◷', tag: 'Dashboard', active: false },
 ];
@@ -87,7 +87,7 @@ export default function Home() {
             <Link href="/controledeeventos" onClick={() => setMenuAberto(false)}><i>◈</i>Controle de eventos</Link>
             <Link href="/notasfiscais" onClick={() => setMenuAberto(false)}><i>▤</i>Notas fiscais</Link>
             <Link href="/ordensdecompra" onClick={() => setMenuAberto(false)}><i>▧</i>Ordens de compra</Link>
-            <Link href="/salvados" onClick={() => setMenuAberto(false)}><i>◆</i>Salvados</Link>
+            <Link href="/salvados" onClick={() => setMenuAberto(false)}><i>◆</i>Salvados</Link>\n            <Link href="/autorizacoesreparo" onClick={() => setMenuAberto(false)}><i>▣</i>Autorizações de reparo</Link>
           </nav>
           <div className="side-bottom">Clube de Benefícios Porto Mais<br />Desenvolvido por Douglas Amaral</div>
         </aside>
