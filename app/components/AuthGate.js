@@ -7,14 +7,22 @@ export default function AuthGate({ children }) {
 
   useEffect(() => {
     let ativo = true;
-    fetch('/api/auth', { cache: 'no-store' })
-      .then((res) => res.json())
+    const iniciarAutenticacao = async () => {
+      const chaveSessao = 'pm_portal_tab_authenticated';
+      if (!sessionStorage.getItem(chaveSessao)) {
+        await fetch('/api/auth', { method: 'DELETE', cache: 'no-store' }).catch(() => {});
+      }
+      const res = await fetch('/api/auth', { cache: 'no-store' });
+      return res.json();
+    };
+    iniciarAutenticacao()
       .then((data) => { if (ativo) setAutenticado(Boolean(data.authenticated)); })
       .catch(() => { if (ativo) setAutenticado(false); });
     return () => { ativo = false; };
   }, []);
 
   function handleLogin() {
+    sessionStorage.setItem('pm_portal_tab_authenticated', '1');
     setAutenticado(true);
   }
 
