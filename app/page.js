@@ -2,11 +2,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import AuthGate from './components/AuthGate';
 
 const modulos = [
   { nome: 'Controle de eventos', desc: 'Acompanhamento dos processos e etapas do setor.', href: '/eventos', icon: '◈', tag: 'Operação', active: true },
-  { nome: 'Notas fiscais', desc: 'Lançamento, conferência e confirmação de recebimento.', href: '/protocolo', icon: '▤', tag: 'Documentos', active: true },
+  { nome: 'Notas fiscais', desc: 'Lançamento, conferência e confirmação de recebimento.', href: '/notasfiscais', icon: '▤', tag: 'Documentos', active: true },
   { nome: 'Ordens de compra', desc: 'Solicitações, peças, serviços e aprovações.', href: '/compras', icon: '▧', tag: 'Suprimentos', active: true },
   { nome: 'Financeiro', desc: 'Lançamentos, urgências e acompanhamento financeiro.', href: '/financeiro', icon: '◫', tag: 'Financeiro', active: true },
   { nome: 'Salvados', desc: 'Veículos vendidos, valores e recuperação financeira.', href: '/salvados', icon: '◆', tag: 'Patrimônio', active: true },
@@ -17,12 +16,18 @@ const modulos = [
 
 export default function Home() {
   const [dataHoje, setDataHoje] = useState('');
+  const [pinSistema, setPinSistema] = useState('');
+  const [erroSistema, setErroSistema] = useState('');
+  const [sistemaLiberado, setSistemaLiberado] = useState(false);
+  function entrarSistema() {
+    if (pinSistema === '3030') { sessionStorage.setItem('pm_system_auth', '1'); setSistemaLiberado(true); setErroSistema(''); setPinSistema(''); }
+    else setErroSistema('Senha incorreta. Tente novamente.');
+  }
   useEffect(() => {
     setDataHoje(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }));
   }, []);
 
   return (
-    <AuthGate>
       <div className="portal">
         <aside className="sidebar">
           <div className="brand">
@@ -50,9 +55,10 @@ export default function Home() {
           <div className="content">
             <section className="welcome">
               <div><div className="eyebrow">CENTRAL DE OPERAÇÕES</div><h1>Bem-vindo ao Portal de Eventos</h1><p>As ferramentas do setor reunidas em um só ambiente.</p></div>
-              <div className="date">{dataHoje}</div>
+              <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}}><div className="date">{dataHoje}</div><button onClick={() => setSistemaLiberado(v => !v)} style={{border:0,borderRadius:8,padding:'11px 14px',background:'#0b3d70',color:'#fff',fontWeight:700,cursor:'pointer'}}>{sistemaLiberado ? 'Acesso completo liberado' : 'Entrar no sistema inteiro'}</button></div>
             </section>
 
+            {sistemaLiberado && <div style={{background:'#eaf6ef',border:'1px solid #b8e0c7',borderRadius:9,padding:'10px 14px',color:'#17643b',fontSize:12,marginBottom:16}}>Acesso completo liberado nesta sessão. Os módulos não solicitarão a senha individual.</div>}
             <section className="stats">
               <div className="stat"><span>Eventos em andamento</span><b>—</b><small>Indicador será conectado à base</small></div>
               <div className="stat"><span>Notas para conferir</span><b>—</b><small>Consulte o módulo de notas fiscais</small></div>
@@ -70,6 +76,7 @@ export default function Home() {
               })}
             </section>
 
+            {!sistemaLiberado && <section style={{marginTop:16,background:'#fff',border:'1px solid #e8edf4',borderRadius:11,padding:18,maxWidth:440}}><h3 style={{margin:'0 0 8px',fontSize:14,color:'#1b2d45'}}>Acesso ao sistema inteiro</h3><p style={{margin:'0 0 12px',fontSize:11,color:'#718096'}}>Informe a senha geral para liberar todos os módulos durante esta sessão.</p><div style={{display:'flex',gap:8}}><input aria-label="Senha geral do sistema" type="password" inputMode="numeric" maxLength={4} value={pinSistema} onChange={e=>setPinSistema(e.target.value)} onKeyDown={e=>e.key==='Enter'&&entrarSistema()} placeholder="Senha de acesso" style={{minWidth:0,flex:1,border:'1px solid #ccd5e0',borderRadius:7,padding:'10px 12px'}}/><button onClick={entrarSistema} style={{border:0,borderRadius:7,padding:'10px 15px',background:'#c8102e',color:'#fff',fontWeight:700,cursor:'pointer'}}>Liberar</button></div>{erroSistema&&<small style={{display:'block',color:'#c8102e',marginTop:8}}>{erroSistema}</small>}</section>}
             <section className="bottom-grid">
               <div className="panel"><h3>Central de acesso</h3><p>Os módulos existentes continuam utilizando seus fluxos atuais. A integração será feita por etapas, preservando os registros e o histórico.</p><div className="status-line"><span className="status-dot" /> Ambiente de desenvolvimento</div></div>
               <div className="panel"><h3>Próximas etapas</h3><ul><li>Integrar os módulos existentes à navegação central.</li><li>Revisar autenticação e permissões.</li><li>Adicionar os novos módulos operacionais.</li></ul></div>
@@ -93,6 +100,5 @@ export default function Home() {
         @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:repeat(2,1fr)}.bottom-grid{grid-template-columns:1fr}}
         @media(max-width:700px){.sidebar{width:64px;padding:18px 7px}.brand{padding:0 2px 18px;justify-content:center}.brand-logo{width:44px;height:40px;flex-basis:44px;padding:2px}.brand div:not(.brand-logo),.nav-title,.sidebar nav a:not(.selected),.side-bottom{display:none}.sidebar nav a.selected{justify-content:center;font-size:0;padding:13px 5px}.sidebar nav a.selected i{font-size:18px}.main{margin-left:64px;width:calc(100% - 64px)}.topbar{padding:0 14px;height:58px}.top-user span{display:none}.content{padding:22px 14px}.welcome{display:block}.date{display:inline-block;margin-top:14px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:22px}.stat small{line-height:1.4}.modules{grid-template-columns:1fr;gap:9px}.module-card{min-height:85px;padding:14px}.section-heading span{display:none}.bottom-grid{gap:9px}}
       `}</style>
-    </AuthGate>
   );
 }
