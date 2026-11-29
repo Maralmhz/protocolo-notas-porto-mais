@@ -200,5 +200,5 @@ export default function Compras() {
       </div>}
     </section>}
   </div>
-</div></div></AuthGate>;
+</div></AuthGate>;
 }
