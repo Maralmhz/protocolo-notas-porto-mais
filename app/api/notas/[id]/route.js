@@ -36,8 +36,7 @@ export async function PUT(req, { params }) {
 
 export async function DELETE(req, { params }) {
   const { id } = await params;
-  const body = await req.json().catch(() => ({}));
-  if (body.pin !== process.env.PORTAL_MODULE_PIN) return Response.json({ error: 'Senha de acesso incorreta' }, { status: 403 });
+  await req.json().catch(() => ({}));
   try {
     const [row] = await sql`DELETE FROM notas_fiscais WHERE id = ${id} RETURNING id`;
     if (!row) return Response.json({ error: 'Nota não encontrada' }, { status: 404 });
