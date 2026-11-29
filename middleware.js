@@ -44,28 +44,9 @@ export async function middleware(request) {
     return NextResponse.json({ error: 'Acesso não autorizado. Entre novamente no portal.' }, { status: 401 });
   }
 
-  const { pathname, searchParams } = request.nextUrl;
-  const method = request.method.toUpperCase();
-  const escrita = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
-  const alteracaoViaGet = method === 'GET' && pathname === '/api/salvados' &&
-    searchParams.has('id') && searchParams.has('data_venda');
-
-  if (escrita || alteracaoViaGet) {
-    // A única operação de escrita liberada ao perfil de entrada é a assinatura,
-    // que exige novamente o PIN exclusivo em cada chamada no endpoint da nota.
-    let assinatura = false;
-    if (method === 'PUT' && /^\/api\/notas\/[^/]+$/.test(pathname)) {
-      const body = await request.clone().json().catch(() => ({}));
-      assinatura = body?.acao === 'assinar';
-    }
-    if (!assinatura && sessao.scope !== 'system') {
-      return NextResponse.json(
-        { error: 'Esta operação exige autorização geral do sistema.' },
-        { status: 403 }
-      );
-    }
-  }
-
+  // Os dois níveis de entrada autenticam o usuário para as operações normais
+  // dos módulos. A confirmação de assinatura continua protegida pelo PIN
+  // exclusivo validado diretamente na rota /api/notas/[id].
   return NextResponse.next();
 }
 
