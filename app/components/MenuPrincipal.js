@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const rotas = [
   { nome: "Início", caminho: "/" },
   { nome: "Eventos", caminho: "/eventos" },
-  { nome: "Notas fiscais", caminho: "/protocolo" },
+  { nome: "Notas fiscais", caminho: "/notasfiscais" },
   { nome: "Ordens de compra", caminho: "/compras" },
   { nome: "Financeiro", caminho: "/financeiro" },
   { nome: "Salvados", caminho: "/salvados" },
