@@ -23,15 +23,43 @@ export default function Home() {
   const [erroSistema, setErroSistema] = useState('');
   const [sistemaLiberado, setSistemaLiberado] = useState(false);
   const [portalLiberado, setPortalLiberado] = useState(false);
-  function entrarSistema() {
-    if (pinSistema === '3030') { sessionStorage.setItem('pm_system_auth', '1'); setSistemaLiberado(true); setErroSistema(''); setPinSistema(''); }
-    else setErroSistema('Senha incorreta. Tente novamente.');
+  const [dashboard, setDashboard] = useState(null);
+  async function entrarSistema() {
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: pinSistema, scope: 'system' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Não foi possível liberar o acesso.');
+      setSistemaLiberado(true);
+      setPortalLiberado(true);
+      setErroSistema('');
+      setPinSistema('');
+    } catch (error) {
+      setErroSistema(error.message || 'Senha incorreta. Tente novamente.');
+    }
   }
+
   useEffect(() => {
-    const acessoSalvo = sessionStorage.getItem('pm_system_auth') === '1';
-    setPortalLiberado(acessoSalvo);
-    setSistemaLiberado(acessoSalvo);
+    let ativo = true;
     setDataHoje(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }));
+    fetch('/api/auth', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!ativo) return;
+        setPortalLiberado(Boolean(data.authenticated));
+        setSistemaLiberado(data.scope === 'system');
+        if (data.authenticated) {
+          fetch('/api/dashboard', { cache: 'no-store' })
+            .then((res) => res.ok ? res.json() : null)
+            .then((stats) => { if (ativo && stats) setDashboard(stats); })
+            .catch(() => {});
+        }
+      })
+      .catch(() => { if (ativo) setPortalLiberado(false); });
+    return () => { ativo = false; };
   }, []);
 
   if (!portalLiberado) return <PortalIntro onAccess={() => { setPortalLiberado(true); setSistemaLiberado(true); }} />;
