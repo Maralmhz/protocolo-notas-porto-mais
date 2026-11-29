@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
+import PortalIntro from './components/PortalIntro';
 import { useEffect, useState } from 'react';
 
 const modulos = [
@@ -21,13 +22,19 @@ export default function Home() {
   const [pinSistema, setPinSistema] = useState('');
   const [erroSistema, setErroSistema] = useState('');
   const [sistemaLiberado, setSistemaLiberado] = useState(false);
+  const [portalLiberado, setPortalLiberado] = useState(false);
   function entrarSistema() {
     if (pinSistema === '3030') { sessionStorage.setItem('pm_system_auth', '1'); setSistemaLiberado(true); setErroSistema(''); setPinSistema(''); }
     else setErroSistema('Senha incorreta. Tente novamente.');
   }
   useEffect(() => {
+    const acessoSalvo = sessionStorage.getItem('pm_system_auth') === '1';
+    setPortalLiberado(acessoSalvo);
+    setSistemaLiberado(acessoSalvo);
     setDataHoje(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }));
   }, []);
+
+  if (!portalLiberado) return <PortalIntro onAccess={() => { setPortalLiberado(true); setSistemaLiberado(true); }} />;
 
   return (
       <>
