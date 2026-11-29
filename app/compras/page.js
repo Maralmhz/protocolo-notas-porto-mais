@@ -34,6 +34,8 @@ export default function Compras() {
   const [buyer, setBuyer] = useState('');
   const [plate, setPlate] = useState('');
   const [supplier, setSupplier] = useState('');
+  const [formaPagamento, setFormaPagamento] = useState('PIX');
+  const [chavePix, setChavePix] = useState('');
   const [freight, setFreight] = useState('');
   const [items, setItems] = useState([emptyItem()]);
   const [observacao, setObservacao] = useState('');
@@ -44,7 +46,7 @@ export default function Compras() {
   const [selected, setSelected] = useState(null);
   const [details, setDetails] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  const [payment, setPayment] = useState({ valor: '', data_pagamento: today(), forma: 'PIX', referencia: '', observacao: '', responsavel: '' });
+  const [payment, setPayment] = useState({ valor: '', data_pagamento: today(), forma: 'PIX', chave_pix: '', referencia: '', observacao: '', responsavel: '' });
 
   useEffect(() => { setDate(today()); }, []);
   const subtotal = useMemo(() => items.reduce((sum, item) => sum + numeric(item.quantity) * numeric(item.price), 0), [items]);
@@ -68,7 +70,7 @@ export default function Compras() {
   }
   function clear() {
     if (!window.confirm('Limpar todos os dados desta ordem de compra?')) return;
-    setDate(today()); setBuyer(''); setPlate(''); setSupplier(''); setFreight(''); setItems([emptyItem()]); setObservacao('');
+    setDate(today()); setBuyer(''); setPlate(''); setSupplier(''); setFormaPagamento('PIX'); setChavePix(''); setFreight(''); setItems([emptyItem()]); setObservacao('');
   }
   async function saveOrder() {
     const validItems = items.filter(item => item.description.trim() && numeric(item.quantity) > 0 && numeric(item.price) > 0)
@@ -80,7 +82,7 @@ export default function Compras() {
     setSaving(true); setMessage('');
     try {
       const response = await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data_ordem: date, comprador: buyer, placa: plate, fornecedor: supplier, frete: numeric(freight), itens: validItems, total, observacao }) });
+        body: JSON.stringify({ data_ordem: date, comprador: buyer, placa: plate, fornecedor: supplier, forma_pagamento: formaPagamento, chave_pix: formaPagamento === 'PIX' ? chavePix.trim() : '', frete: numeric(freight), itens: validItems, total, observacao }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Não foi possível salvar a ordem.');
       await loadOrders();
@@ -107,7 +109,7 @@ export default function Compras() {
     if (!selected || !payment.valor) { setMessage('Informe o valor pago.'); return; }
     try {
       const response = await fetch(`/api/compras/${selected}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ acao: 'pagamento', ...payment }) });
+        body: JSON.stringify({ acao: 'pagamento', ...payment, chave_pix: payment.forma === 'PIX' ? payment.chave_pix.trim() : '' }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Não foi possível registrar o pagamento.');
       setMessage(data.status === 'Pago' ? 'Pagamento registrado. Ordem quitada!' : 'Pagamento parcial registrado.');
@@ -148,6 +150,8 @@ export default function Compras() {
           <label>Comprador / solicitante<input value={buyer} onChange={e => setBuyer(e.target.value)} placeholder="Nome de quem está solicitando" /><span className="print-value">{buyer || '—'}</span></label>
           <label>Placa do veículo<input value={plate} maxLength={8} onChange={e => setPlate(e.target.value.toUpperCase())} placeholder="Ex.: OLD0J52" /><span className="print-value">{plate || '—'}</span></label>
           <label className="wide">Fornecedor / loja<input value={supplier} onChange={e => setSupplier(e.target.value)} placeholder="Nome do fornecedor ou loja" /><span className="print-value">{supplier || '—'}</span></label>
+          <label>Forma de pagamento<select value={formaPagamento} onChange={e => { setFormaPagamento(e.target.value); if (e.target.value !== 'PIX') setChavePix(''); }}><option value="PIX">PIX</option><option value="Transferência">Transferência</option><option value="Boleto">Boleto</option><option value="Cartão">Cartão</option><option value="Dinheiro">Dinheiro</option><option value="A combinar">A combinar</option></select><span className="print-value">{formaPagamento}</span></label>
+          {formaPagamento === 'PIX' && <label>Chave PIX do fornecedor<input value={chavePix} onChange={e => setChavePix(e.target.value)} placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória" /><span className="print-value">{chavePix || 'Não informada'}</span></label>}
         </section>
         <div className="purchase-table-wrap"><table><thead><tr><th className="description">Descrição da peça / produto</th><th>Qtd.</th><th>Unitário (R$)</th><th>Total (R$)</th><th className="no-print" /></tr></thead><tbody>
           {items.map((item, index) => <tr key={index}>
@@ -187,7 +191,8 @@ export default function Compras() {
             <div><h3>Registrar pagamento</h3>{details.ordem.status === 'Cancelada' || Number(details.ordem.saldo) <= 0 ? <p className="muted">Não há saldo disponível para pagamento.</p> : <div className="payment-form">
               <label>Valor pago (R$)<input inputMode="decimal" value={payment.valor} onChange={e => setPayment(p => ({ ...p, valor: e.target.value }))} placeholder="0,00" /></label>
               <label>Data do pagamento<input type="date" value={payment.data_pagamento} onChange={e => setPayment(p => ({ ...p, data_pagamento: e.target.value }))} /></label>
-              <label>Forma de pagamento<select value={payment.forma} onChange={e => setPayment(p => ({ ...p, forma: e.target.value }))}><option>PIX</option><option>Transferência</option><option>Boleto</option><option>Cartão</option><option>Dinheiro</option><option>Outro</option></select></label>
+              <label>Forma de pagamento<select value={payment.forma} onChange={e => setPayment(p => ({ ...p, forma: e.target.value, chave_pix: e.target.value === 'PIX' ? p.chave_pix : '' }))}><option>PIX</option><option>Transferência</option><option>Boleto</option><option>Cartão</option><option>Dinheiro</option><option>Outro</option></select></label>
+              {payment.forma === 'PIX' && <label>Chave PIX utilizada<input value={payment.chave_pix} onChange={e => setPayment(p => ({ ...p, chave_pix: e.target.value }))} placeholder="Chave PIX do favorecido" /></label>}
               <label>Comprovante / referência<input value={payment.referencia} onChange={e => setPayment(p => ({ ...p, referencia: e.target.value }))} placeholder="ID, banco ou referência" /></label>
               <label>Registrado por<input value={payment.responsavel} onChange={e => setPayment(p => ({ ...p, responsavel: e.target.value }))} placeholder="Nome do responsável" /></label>
               <label className="full">Observação<textarea value={payment.observacao} onChange={e => setPayment(p => ({ ...p, observacao: e.target.value }))} placeholder="Detalhes do pagamento (opcional)" /></label>
