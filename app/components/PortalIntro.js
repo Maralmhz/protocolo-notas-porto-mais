@@ -20,11 +20,11 @@ export default function PortalIntro({ onAccess }) {
       const res = await fetch('/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin, scope: 'system' }),
+        body: JSON.stringify({ pin, scope: 'portal' }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Não foi possível liberar o acesso.');
-      onAccess?.();
+      onAccess?.(data.scope);
     } catch (error) {
       setErro(error.message || 'Senha incorreta. Confira e tente novamente.');
       setPin('');
@@ -57,7 +57,7 @@ export default function PortalIntro({ onAccess }) {
             autoComplete="current-password"
             maxLength={8}
             value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\\D/g, '').slice(0, 4))}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
             onKeyDown={(e) => e.key === 'Enter' && entrar(e)}
             placeholder="••••"
             aria-label="Senha geral do portal"
