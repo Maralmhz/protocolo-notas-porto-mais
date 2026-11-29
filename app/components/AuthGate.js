@@ -6,12 +6,15 @@ export default function AuthGate({ children }) {
   const [autenticado, setAutenticado] = useState(null);
 
   useEffect(() => {
-    const ok = typeof window !== 'undefined' && sessionStorage.getItem('pm_auth') === '1' || sessionStorage.getItem('pm_system_auth') === '1';
-    setAutenticado(ok);
+    let ativo = true;
+    fetch('/api/auth', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => { if (ativo) setAutenticado(Boolean(data.authenticated)); })
+      .catch(() => { if (ativo) setAutenticado(false); });
+    return () => { ativo = false; };
   }, []);
 
   function handleLogin() {
-    sessionStorage.setItem('pm_auth', '1');
     setAutenticado(true);
   }
 
