@@ -142,7 +142,7 @@ export default function SalvadosPage() {
           </form>
           <input className="salvados-search" aria-label="Buscar" placeholder="Buscar por placa, veiculo ou evento" value={busca} onChange={(e) => setBusca(e.target.value)} style={{ width: '100%', padding: 10, marginBottom: 12, borderRadius: 8, border: '1px solid #ccc', boxSizing: 'border-box' }} />
           {carregando ? <p>Carregando...</p> : (
-            <div style={{ overflowX: 'auto' }}>
+            <div className="salvados-table" style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1000 }}>
                 <thead>
                   <tr style={{ background: '#0B3D91', color: '#fff' }}>
@@ -181,7 +181,7 @@ export default function SalvadosPage() {
               </table>
             </div>
           )}
-        </div>
+        </main>
       </div>
     </AuthGate>
   );
