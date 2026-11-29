@@ -13,16 +13,22 @@ export default function PortalIntro({ onAccess }) {
     return () => clearTimeout(timer);
   }, []);
 
-  function entrar(e) {
+  async function entrar(e) {
     e.preventDefault();
-    if (pin !== '3030') {
-      setErro('Senha incorreta. Confira e tente novamente.');
+    if (!pin) return;
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin, scope: 'system' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Não foi possível liberar o acesso.');
+      onAccess?.();
+    } catch (error) {
+      setErro(error.message || 'Senha incorreta. Confira e tente novamente.');
       setPin('');
-      return;
     }
-    sessionStorage.setItem('pm_system_auth', '1');
-    sessionStorage.setItem('pm_intro_seen', '1');
-    onAccess?.();
   }
 
   return (
