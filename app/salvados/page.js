@@ -111,16 +111,16 @@ export default function SalvadosPage() {
     <AuthGate>
       <div>
         <MenuPrincipal />
-        <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto' }}>
+        <main className="salvados-page">
           <h1 style={{ color: '#0B3D91' }}>Controle de Salvados</h1>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 12, margin: '20px 0' }}>
+          <div className="salvados-kpis">
             <Kpi titulo="Total indenizado" valor={moeda(totalIndenizado)} />
             <Kpi titulo="Total vendido" valor={moeda(totalVendido)} />
             <Kpi titulo="Despesas" valor={moeda(totalDespesas)} />
             <Kpi titulo="Recuperacao liquida" valor={moeda(liquido)} />
             <Kpi titulo="% recuperacao" valor={pct.toFixed(2) + '%'} />
           </div>
-          <form onSubmit={salvar} style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 8, marginBottom: 24, background: editId ? '#fff8e1' : '#f5f5f5', padding: 16, borderRadius: 8, border: editId ? '2px solid #f0a500' : '1px solid #ddd' }}>
+          <form className="salvados-form" onSubmit={salvar} style={{ background: editId ? '#fff8e1' : '#fff', border: editId ? '2px solid #f0a500' : '1px solid #ddd' }}>
             {editId && <div style={{ gridColumn: 'span 4', fontWeight: 'bold', color: '#f0a500' }}>Editando registro ID {editId}</div>}
             <input aria-label="No Evento" placeholder="No Evento" value={form.evento} onChange={(e) => campo('evento', e.target.value)} style={inp} />
             <input aria-label="Placa" placeholder="Placa" value={form.placa} onChange={(e) => campo('placa', e.target.value)} style={inp} />
@@ -140,7 +140,7 @@ export default function SalvadosPage() {
               {editId && <button type="button" onClick={cancelarEdicao} style={{ background: '#999', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 24px', cursor: 'pointer' }}>Cancelar</button>}
             </div>
           </form>
-          <input aria-label="Buscar" placeholder="Buscar por placa, veiculo ou evento" value={busca} onChange={(e) => setBusca(e.target.value)} style={{ width: '100%', padding: 10, marginBottom: 12, borderRadius: 8, border: '1px solid #ccc', boxSizing: 'border-box' }} />
+          <input className="salvados-search" aria-label="Buscar" placeholder="Buscar por placa, veiculo ou evento" value={busca} onChange={(e) => setBusca(e.target.value)} style={{ width: '100%', padding: 10, marginBottom: 12, borderRadius: 8, border: '1px solid #ccc', boxSizing: 'border-box' }} />
           {carregando ? <p>Carregando...</p> : (
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1000 }}>
