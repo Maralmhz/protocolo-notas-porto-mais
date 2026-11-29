@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import LoginPin from './LoginPin';
+import PortalIntro from './PortalIntro';
 
 export default function AuthGate({ children }) {
   const [autenticado, setAutenticado] = useState(null);
@@ -27,6 +27,6 @@ export default function AuthGate({ children }) {
   }
 
   if (autenticado === null) return null;
-  if (!autenticado) return <LoginPin onLogin={handleLogin} />;
+  if (!autenticado) return <PortalIntro onAccess={handleLogin} />;
   return children;
 }
