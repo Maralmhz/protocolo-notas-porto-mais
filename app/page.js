@@ -55,7 +55,7 @@ export default function Home() {
           <div className="content">
             <section className="welcome">
               <div><div className="eyebrow">CENTRAL DE OPERAÇÕES</div><h1>Bem-vindo ao Portal de Eventos</h1><p>As ferramentas do setor reunidas em um só ambiente.</p></div>
-              <div style={{display:'flex',alignItems:'center',gap:10,flexWrap:'wrap'}}><div className="date">{dataHoje}</div><button onClick={() => setSistemaLiberado(v => !v)} style={{border:0,borderRadius:8,padding:'11px 14px',background:'#0b3d70',color:'#fff',fontWeight:700,cursor:'pointer'}}>{sistemaLiberado ? 'Acesso completo liberado' : 'Entrar no sistema inteiro'}</button></div>
+              <div className="date">{dataHoje}</div>
             </section>
 
             {sistemaLiberado && <div style={{background:'#eaf6ef',border:'1px solid #b8e0c7',borderRadius:9,padding:'10px 14px',color:'#17643b',fontSize:12,marginBottom:16}}>Acesso completo liberado nesta sessão. Os módulos não solicitarão a senha individual.</div>}
