@@ -18,6 +18,7 @@ export default function LoginPin({ onLogin }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Não foi possível liberar o acesso.');
+      sessionStorage.setItem('pm_portal_tab_authenticated', '1');
       onLogin?.(data.scope);
     } catch (error) {
       setErro(error.message);
