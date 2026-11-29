@@ -100,3 +100,135 @@ body:has(.menu-wrap) a:not(.menu-brand) {
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* Cabeçalho interno: neutraliza definitivamente os estilos padrão dos links */
+body:has(.menu-wrap) header .menu-wrap nav a,
+body:has(.menu-wrap) header .menu-wrap nav a:link,
+body:has(.menu-wrap) header .menu-wrap nav a:visited,
+body:has(.menu-wrap) header .menu-wrap nav a:hover,
+body:has(.menu-wrap) header .menu-wrap nav a:active,
+body:has(.menu-wrap) header .menu-wrap nav a:focus {
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+  color: #cbd9e9 !important;
+  outline-offset: 3px;
+}
+body:has(.menu-wrap) header .menu-wrap nav a:hover,
+body:has(.menu-wrap) header .menu-wrap nav a:focus-visible {
+  color: #fff !important;
+  background: rgba(255,255,255,.11) !important;
+}
+body:has(.menu-wrap) header .menu-wrap nav a.active,
+body:has(.menu-wrap) header .menu-wrap nav a.active:link,
+body:has(.menu-wrap) header .menu-wrap nav a.active:visited {
+  color: #123d70 !important;
+  background: #fff !important;
+  text-decoration: none !important;
+  box-shadow: inset 0 -2px #e3424c;
+}
+body:has(.menu-wrap) header .menu-wrap .menu-brand,
+body:has(.menu-wrap) header .menu-wrap .menu-brand:link,
+body:has(.menu-wrap) header .menu-wrap .menu-brand:visited {
+  color: #fff !important;
+  text-decoration: none !important;
+}
+body:has(.menu-wrap) header .menu-wrap nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(194,214,238,.45) transparent;
+}
+body:has(.menu-wrap) header .menu-wrap nav a {
+  flex: 0 0 auto;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Acabamento responsivo dos módulos operacionais */
+.financeiro-page, .salvados-page, .notas-page {
+  width: min(100% - 40px, 1320px);
+  margin: 0 auto;
+  padding: 28px 0 44px;
+  box-sizing: border-box;
+}
+.financeiro-page .financeiro-kpis,
+.salvados-page .salvados-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.financeiro-page .financeiro-kpis > *,
+.salvados-page .salvados-kpis > * {
+  min-width: 0;
+  border: 1px solid #e1e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 5px 18px rgba(20,45,75,.055);
+  padding: 17px !important;
+}
+.financeiro-page .financeiro-filtros {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.5fr) repeat(3, minmax(145px, 1fr)) auto;
+  gap: 10px;
+  align-items: center;
+  margin: 18px 0;
+}
+.financeiro-page .financeiro-filtros > * { min-width: 0; }
+.financeiro-page .financeiro-table,
+.salvados-page .salvados-table,
+.notas-page .notas-table {
+  overflow-x: auto;
+  width: 100%;
+  border: 1px solid #e5ebf2;
+  border-radius: 13px;
+  box-shadow: 0 5px 18px rgba(20,45,75,.045);
+  background: #fff;
+}
+.financeiro-page table,
+.salvados-page table,
+.notas-page table { min-width: 760px; }
+.salvados-page .salvados-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px;
+  background: #fff !important;
+  border: 1px solid #e3eaf2 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 5px 18px rgba(20,45,75,.045);
+  margin: 20px 0;
+}
+.salvados-page .salvados-form > * { min-width: 0; }
+.salvados-page .salvados-form input { width: 100%; }
+.salvados-page .salvados-search { width: 100%; margin: 0 0 14px; }
+.notas-page .notas-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.notas-page .notas-search { margin-bottom: 18px; }
+.notas-page .notas-table table { min-width: 1050px; }
+@media (max-width: 900px) {
+  .financeiro-page .financeiro-kpis,
+  .salvados-page .salvados-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .financeiro-page .financeiro-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salvados-page .salvados-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .financeiro-page, .salvados-page, .notas-page {
+    width: min(100% - 24px, 1320px);
+    padding: 18px 0 30px;
+  }
+  .financeiro-page .financeiro-kpis,
+  .salvados-page .salvados-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .financeiro-page .financeiro-kpis > *,
+  .salvados-page .salvados-kpis > * { padding: 12px !important; }
+  .financeiro-page .financeiro-filtros,
+  .salvados-page .salvados-form { grid-template-columns: 1fr; }
+  .salvados-page .salvados-form > * { grid-column: auto !important; }
+  .notas-page .notas-toolbar { align-items: stretch; }
+  .notas-page .notas-toolbar button { width: 100%; }
+}
