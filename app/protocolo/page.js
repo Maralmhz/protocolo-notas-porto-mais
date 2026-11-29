@@ -39,11 +39,10 @@ export default function ProtocoloPage() {
 
   async function confirmarAssinatura() {
     if (operacaoEmAndamento) return;
-    if (pinAssinatura !== "1010") { setErroPin("PIN incorreto!"); return; }
     setOperacaoEmAndamento(true);
     try {
       const id = notaParaAssinar.id;
-      const res = await fetch(`/api/notas/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "assinar", setor: "Porto Mais" }) });
+      const res = await fetch(`/api/notas/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "assinar", setor: "Porto Mais", pin: pinAssinatura }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || "Erro ao assinar nota");
       setNotaParaAssinar(null); setPinAssinatura(""); setErroPin(""); setMensagem("Nota assinada com sucesso."); await carregarNotas();
