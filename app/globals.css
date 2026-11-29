@@ -17,3 +17,86 @@ th, td {
 button {
   font-family: inherit;
 }
+
+
+/* Identidade visual unificada dos módulos internos */
+body:has(.menu-wrap) {
+  background: #f3f6fa !important;
+  color: #1b2d45;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+}
+body:has(.menu-wrap) h1,
+body:has(.menu-wrap) h2,
+body:has(.menu-wrap) h3 {
+  color: #142b46;
+  letter-spacing: -.35px;
+}
+body:has(.menu-wrap) input,
+body:has(.menu-wrap) select,
+body:has(.menu-wrap) textarea {
+  border: 1px solid #d5deea !important;
+  border-radius: 9px !important;
+  background: #fff !important;
+  color: #24364d !important;
+  font: inherit;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+body:has(.menu-wrap) input:focus,
+body:has(.menu-wrap) select:focus,
+body:has(.menu-wrap) textarea:focus {
+  outline: 3px solid rgba(38, 105, 170, .14) !important;
+  border-color: #4d83b8 !important;
+}
+body:has(.menu-wrap) table {
+  border-collapse: separate !important;
+  border-spacing: 0;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+body:has(.menu-wrap) th {
+  background: #102f53 !important;
+  color: #fff !important;
+  font-weight: 650;
+  letter-spacing: .15px;
+}
+body:has(.menu-wrap) td {
+  border-bottom: 1px solid #edf1f6;
+  color: #34465d;
+}
+body:has(.menu-wrap) button {
+  border-radius: 9px;
+  transition: filter .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+body:has(.menu-wrap) button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+body:has(.menu-wrap) button:focus-visible {
+  outline: 3px solid rgba(38, 105, 170, .24);
+  outline-offset: 2px;
+}
+body:has(.menu-wrap) a:not(.menu-brand) {
+  text-decoration: none;
+}
+@media (max-width: 760px) {
+  body:has(.menu-wrap) [style*="repeat(5,1fr)"],
+  body:has(.menu-wrap) [style*="repeat(5, 1fr)"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body:has(.menu-wrap) [style*="repeat(4,1fr)"],
+  body:has(.menu-wrap) [style*="repeat(4, 1fr)"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body:has(.menu-wrap) [style*="repeat(4, 1fr)"] > * {
+    min-width: 0;
+  }
+}
+@media (max-width: 460px) {
+  body:has(.menu-wrap) [style*="repeat(5,1fr)"],
+  body:has(.menu-wrap) [style*="repeat(5, 1fr)"],
+  body:has(.menu-wrap) [style*="repeat(4,1fr)"],
+  body:has(.menu-wrap) [style*="repeat(4, 1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+}
