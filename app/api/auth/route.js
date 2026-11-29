@@ -57,15 +57,14 @@ export async function POST(request) {
     if (!comparar(submittedPin, expectedPin)) return NextResponse.json({ error: 'Senha incorreta. Confira e tente novamente.' }, { status: 403 });
   }
 
-  const maxAge = 8 * 60 * 60;
-  const token = assinar({ scope, iat: Date.now(), exp: Date.now() + maxAge * 1000 }, secret);
+  // A validade do token é longa, mas o cookie é de sessão: o navegador o descarta ao encerrar a sessão.
+  const token = assinar({ scope, iat: Date.now(), exp: Date.now() + 30 * 24 * 60 * 60 * 1000 }, secret);
   const response = NextResponse.json({ authenticated: true, scope });
   response.cookies.set('pm_session', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge,
   });
   return response;
 }
