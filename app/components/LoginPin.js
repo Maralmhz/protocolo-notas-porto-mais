@@ -6,30 +6,80 @@ export default function LoginPin({ onLogin }) {
 
   function entrar() {
     if (pin === '1010') onLogin('Geral');
-    else alert('PIN invalido');
+    else alert('PIN inválido');
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f4f6f9' }}>
-      <div style={{ background: '#fff', padding: 32, borderRadius: 12, boxShadow: '0 2px 12px rgba(0,0,0,.1)', textAlign: 'center' }}>
-        <h2 style={{ color: '#0B3D91', marginBottom: 16 }}>Protocolo de Notas - Porto Mais</h2>
+    <main style={{
+      minHeight: '100vh',
+      width: '100%',
+      boxSizing: 'border-box',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '24px 16px',
+      background: '#f4f6f9'
+    }}>
+      <section style={{
+        width: 'min(100%, 420px)',
+        boxSizing: 'border-box',
+        margin: '0 auto',
+        padding: '36px 28px',
+        borderRadius: 16,
+        background: '#fff',
+        boxShadow: '0 8px 32px rgba(11, 61, 145, .12)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center'
+      }}>
+        <h2 style={{ color: '#0B3D91', margin: '0 0 22px', width: '100%', textAlign: 'center', lineHeight: 1.25 }}>
+          Protocolo de Notas - Porto Mais
+        </h2>
         <input
           type="password"
+          inputMode="numeric"
+          autoComplete="current-password"
           maxLength={4}
           value={pin}
-          onChange={(e) => setPin(e.target.value)}
+          onChange={(e) => setPin(e.target.value.replace(/\\D/g, ''))}
           onKeyDown={(e) => e.key === 'Enter' && entrar()}
           placeholder="PIN"
-          style={{ padding: 10, fontSize: 18, textAlign: 'center', border: '1px solid #ccc', borderRadius: 8, width: 120 }}
+          aria-label="PIN de acesso"
+          style={{
+            display: 'block',
+            boxSizing: 'border-box',
+            width: 160,
+            height: 48,
+            padding: '10px 14px',
+            fontSize: 20,
+            textAlign: 'center',
+            letterSpacing: 8,
+            border: '1px solid #cbd5e1',
+            borderRadius: 9,
+            outlineColor: '#0B3D91',
+            margin: '0 auto'
+          }}
         />
-        <br />
         <button
+          type="button"
           onClick={entrar}
-          style={{ marginTop: 16, background: '#C8102E', color: '#fff', padding: '10px 24px', border: 'none', borderRadius: 8, fontWeight: 'bold', cursor: 'pointer' }}
+          style={{
+            display: 'block',
+            margin: '20px auto 0',
+            background: '#C8102E',
+            color: '#fff',
+            padding: '12px 30px',
+            border: 'none',
+            borderRadius: 9,
+            fontWeight: 700,
+            cursor: 'pointer'
+          }}
         >
           Entrar
         </button>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
