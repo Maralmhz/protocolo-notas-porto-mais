@@ -32,6 +32,7 @@ export default function Home() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Não foi possível liberar o acesso.');
+      sessionStorage.setItem('pm_portal_tab_authenticated', '1');
       setSistemaLiberado(true);
       setPortalLiberado(true);
       setErroSistema('');
@@ -44,8 +45,15 @@ export default function Home() {
   useEffect(() => {
     let ativo = true;
     setDataHoje(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }));
-    fetch('/api/auth', { cache: 'no-store' })
-      .then((res) => res.json())
+    const iniciarAutenticacao = async () => {
+      const chaveSessao = 'pm_portal_tab_authenticated';
+      if (!sessionStorage.getItem(chaveSessao)) {
+        await fetch('/api/auth', { method: 'DELETE', cache: 'no-store' }).catch(() => {});
+      }
+      const res = await fetch('/api/auth', { cache: 'no-store' });
+      return res.json();
+    };
+    iniciarAutenticacao()
       .then((data) => {
         if (!ativo) return;
         setPortalLiberado(Boolean(data.authenticated));
@@ -61,7 +69,7 @@ export default function Home() {
     return () => { ativo = false; };
   }, []);
 
-  if (!portalLiberado) return <PortalIntro onAccess={(scope) => { setPortalLiberado(true); setSistemaLiberado(scope === 'system'); }} />;
+  if (!portalLiberado) return <PortalIntro onAccess={(scope) => { sessionStorage.setItem('pm_portal_tab_authenticated', '1'); setPortalLiberado(true); setSistemaLiberado(scope === 'system'); }} />;
 
   return (
       <>
