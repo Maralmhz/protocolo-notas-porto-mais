@@ -6,7 +6,7 @@ export default function AuthGate({ children }) {
   const [autenticado, setAutenticado] = useState(null);
 
   useEffect(() => {
-    const ok = typeof window !== 'undefined' && sessionStorage.getItem('pm_auth') === '1';
+    const ok = typeof window !== 'undefined' && sessionStorage.getItem('pm_auth') === '1' || sessionStorage.getItem('pm_system_auth') === '1';
     setAutenticado(ok);
   }, []);
 
