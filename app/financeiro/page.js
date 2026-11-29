@@ -69,7 +69,7 @@ export default function FinanceiroPage() {
   return (
     <AuthGate>
       <MenuPrincipal />
-      <div style={{ padding: 24, maxWidth: 1300, margin: '0 auto' }}>
+      <div className="financeiro-page">
         <div
           style={{
             display: 'flex',
@@ -85,13 +85,13 @@ export default function FinanceiroPage() {
             <span style={{ color: '#666', fontSize: 14 }}>Porto Mais</span>
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
+        <div className="financeiro-kpis">
           <Cartao titulo="Vencidos" valor={vencidos.length} cor="#C8102E" />
           <Cartao titulo="Vencem hoje" valor={venceHoje.length} cor="#E08E00" />
           <Cartao titulo="Prioridade maxima" valor={maxima.length} cor="#C8102E" />
           <Cartao titulo="Total em aberto" valor={totalAberto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} cor="#0B3D91" />
         </div>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+        <div className="financeiro-filtros">
           <input
             placeholder="Buscar por credor"
             value={busca}
