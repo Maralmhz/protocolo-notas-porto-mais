@@ -1,12 +1,20 @@
 import { neon } from '@neondatabase/serverless';
+import { timingSafeEqual } from 'node:crypto';
 const sql = neon(process.env.DATABASE_URL);
+
+function pinCorreto(informado, esperado) {
+  if (typeof informado !== 'string' || typeof esperado !== 'string' || !informado || !esperado) return false;
+  const a = Buffer.from(informado);
+  const b = Buffer.from(esperado);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export async function PUT(req, { params }) {
   const { id } = await params;
   const body = await req.json();
   const { acao, setor, ...campos } = body;
   try {
-    if (acao === 'assinar' && body.pin !== process.env.NF_SIGNATURE_PIN) {
+    if (acao === 'assinar' && !pinCorreto(String(body.pin || ''), process.env.NF_SIGNATURE_PIN)) {
       return Response.json({ error: 'Senha de assinatura incorreta' }, { status: 403 });
     }
     if (acao === 'assinar') {
