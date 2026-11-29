@@ -43,11 +43,18 @@ export async function POST(request) {
   if (!secret) return NextResponse.json({ error: 'Autenticação ainda não configurada no servidor.' }, { status: 503 });
 
   const body = await request.json().catch(() => ({}));
-  const scope = body.scope === 'module' ? 'module' : 'system';
-  const expectedPin = scope === 'system' ? process.env.PORTAL_SYSTEM_PIN : process.env.PORTAL_MODULE_PIN;
-  if (!expectedPin) return NextResponse.json({ error: 'Credencial de acesso não configurada no servidor.' }, { status: 503 });
-  if (!comparar(String(body.pin || ''), expectedPin)) {
-    return NextResponse.json({ error: 'Senha incorreta. Confira e tente novamente.' }, { status: 403 });
+  const requestedScope = body.scope === 'module' ? 'module' : body.scope === 'portal' ? 'portal' : 'system';
+  const submittedPin = String(body.pin || '');
+  let scope = requestedScope;
+  if (requestedScope === 'portal') {
+    if (process.env.PORTAL_SYSTEM_PIN && comparar(submittedPin, process.env.PORTAL_SYSTEM_PIN)) scope = 'system';
+    else if (process.env.PORTAL_MODULE_PIN && comparar(submittedPin, process.env.PORTAL_MODULE_PIN)) scope = 'module';
+    else if (!process.env.PORTAL_SYSTEM_PIN || !process.env.PORTAL_MODULE_PIN) return NextResponse.json({ error: 'Credenciais de acesso não configuradas no servidor.' }, { status: 503 });
+    else return NextResponse.json({ error: 'Senha incorreta. Confira e tente novamente.' }, { status: 403 });
+  } else {
+    const expectedPin = scope === 'system' ? process.env.PORTAL_SYSTEM_PIN : process.env.PORTAL_MODULE_PIN;
+    if (!expectedPin) return NextResponse.json({ error: 'Credencial de acesso não configurada no servidor.' }, { status: 503 });
+    if (!comparar(submittedPin, expectedPin)) return NextResponse.json({ error: 'Senha incorreta. Confira e tente novamente.' }, { status: 403 });
   }
 
   const maxAge = 8 * 60 * 60;
