@@ -62,7 +62,7 @@ export default function Home() {
     return () => { ativo = false; };
   }, []);
 
-  if (!portalLiberado) return <PortalIntro onAccess={() => { setPortalLiberado(true); setSistemaLiberado(true); }} />;
+  if (!portalLiberado) return <PortalIntro onAccess={(scope) => { setPortalLiberado(true); setSistemaLiberado(scope === 'system'); }} />;
 
   return (
       <>
