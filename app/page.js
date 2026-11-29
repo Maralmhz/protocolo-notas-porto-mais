@@ -4,9 +4,9 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
 const modulos = [
-  { nome: 'Controle de eventos', desc: 'Acompanhamento dos processos e etapas do setor.', href: '/eventos', icon: '◈', tag: 'Operação', active: true },
+  { nome: 'Controle de eventos', desc: 'Acompanhamento dos processos e etapas do setor.', href: '/controledeeventos', icon: '◈', tag: 'Operação', active: true },
   { nome: 'Notas fiscais', desc: 'Lançamento, conferência e confirmação de recebimento.', href: '/notasfiscais', icon: '▤', tag: 'Documentos', active: true },
-  { nome: 'Ordens de compra', desc: 'Solicitações, peças, serviços e aprovações.', href: '/compras', icon: '▧', tag: 'Suprimentos', active: true },
+  { nome: 'Ordens de compra', desc: 'Solicitações, peças, serviços e aprovações.', href: '/ordensdecompra', icon: '▧', tag: 'Suprimentos', active: true },
   { nome: 'Financeiro', desc: 'Lançamentos, urgências e acompanhamento financeiro.', href: '/financeiro', icon: '◫', tag: 'Financeiro', active: true },
   { nome: 'Salvados', desc: 'Veículos vendidos, valores e recuperação financeira.', href: '/salvados', icon: '◆', tag: 'Patrimônio', active: true },
   { nome: 'Roubo e furto', desc: 'Controle de ocorrências, documentos e prazos.', icon: '⌕', tag: 'Em implantação', active: false },
@@ -37,9 +37,9 @@ export default function Home() {
           <div className="nav-title">PAINEL PRINCIPAL</div>
           <nav>
             <a className="selected" href="#inicio"><i>▦</i>Visão geral</a>
-            <Link href="/eventos"><i>◈</i>Controle de eventos</Link>
+            <Link href="/controledeeventos"><i>◈</i>Controle de eventos</Link>
             <Link href="/protocolo"><i>▤</i>Notas fiscais</Link>
-            <Link href="/compras"><i>▧</i>Ordens de compra</Link>
+            <Link href="/ordensdecompra"><i>▧</i>Ordens de compra</Link>
             <Link href="/financeiro"><i>◫</i>Financeiro</Link>
             <Link href="/salvados"><i>◆</i>Salvados</Link>
           </nav>
