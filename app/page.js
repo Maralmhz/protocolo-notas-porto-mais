@@ -91,6 +91,76 @@ export default function Home() {
           </div>
         </main>
       </div>
+      <style jsx global>{`
+        /* Identidade visual global do portal: impede estilos padrão do navegador */
+        .portal .sidebar nav a,
+        .portal .sidebar nav a:link,
+        .portal .sidebar nav a:visited,
+        .portal .sidebar nav a:hover,
+        .portal .sidebar nav a:active {
+          color: #d6e3f2 !important;
+          text-decoration: none !important;
+          text-decoration-line: none !important;
+          font-weight: 500;
+        }
+        .portal .sidebar nav a {
+          min-height: 46px;
+          line-height: 1.35;
+          letter-spacing: .1px;
+          gap: 13px;
+        }
+        .portal .sidebar nav a:hover {
+          color: #fff !important;
+          background: linear-gradient(100deg, rgba(67,137,205,.25), rgba(255,255,255,.07)) !important;
+          border-color: rgba(166,205,242,.18) !important;
+        }
+        .portal .sidebar nav a.selected,
+        .portal .sidebar nav a.selected:link,
+        .portal .sidebar nav a.selected:visited {
+          color: #fff !important;
+          text-decoration: none !important;
+          background: linear-gradient(100deg, rgba(27,86,139,.72), rgba(255,255,255,.10)) !important;
+          border-color: rgba(166,205,242,.20) !important;
+        }
+        .portal .sidebar nav a i {
+          flex: 0 0 29px;
+          width: 29px;
+          height: 29px;
+          border-radius: 9px;
+          background: rgba(255,255,255,.09);
+          color: #a9c9ed;
+        }
+        .portal .content a,
+        .portal .content a:link,
+        .portal .content a:visited {
+          color: #245b91;
+          text-decoration: none;
+        }
+        .portal .content a:hover,
+        .portal .content a:focus-visible {
+          color: #123d69;
+          text-decoration: none;
+        }
+        .portal .module-card {
+          color: #1b2d45 !important;
+          text-decoration: none !important;
+        }
+        .portal .module-card .module-copy h3 {
+          color: #1b2d45;
+          letter-spacing: -.2px;
+        }
+        .portal .module-card .module-copy p {
+          color: #718198;
+          line-height: 1.6;
+        }
+        .portal .module-card .module-enter {
+          color: #245f9c;
+          text-decoration: none !important;
+        }
+        .portal .module-card.disabled {
+          cursor: default;
+        }
+      `}</style>
       <style jsx>{`
         @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}*{box-sizing:border-box}.portal{min-height:100vh;background:#f3f6fa;color:#17243a;font-family:Inter,Arial,sans-serif;display:flex}
         .sidebar{width:248px;position:fixed;inset:0 auto 0 0;background:linear-gradient(180deg,#071a35,#0a2343);color:#d9e5f4;padding:24px 16px;display:flex;flex-direction:column;z-index:5}
