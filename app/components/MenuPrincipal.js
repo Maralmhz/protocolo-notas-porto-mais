@@ -8,7 +8,8 @@ const rotas = [
   { nome: "Eventos", caminho: "/controledeeventos" },
   { nome: "Notas fiscais", caminho: "/notasfiscais" },
   { nome: "Ordens de compra", caminho: "/ordensdecompra" },
-  { nome: "Salvados", caminho: "/salvados" },\n  { nome: "Autorizações de reparo", caminho: "/autorizacoesreparo" },
+  { nome: "Salvados", caminho: "/salvados" },
+  { nome: "Autorizações de reparo", caminho: "/autorizacoesreparo" },
 ];
 
 export default function MenuPrincipal() {
