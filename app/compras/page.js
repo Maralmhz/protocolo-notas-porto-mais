@@ -133,14 +133,14 @@ export default function Compras() {
     total: orders.filter(o => o.status !== 'Cancelada').reduce((sum, o) => sum + Number(o.total || 0), 0)
   }), [orders]);
 
-  return <AuthGate><><MenuPrincipal /><div className="purchase-page">
+  return <AuthGate><div className="purchase-root"><MenuPrincipal /><div className="purchase-page">
     <div className="purchase-heading">
       <div><Link href="/" className="back">← Início</Link><p className="eyebrow">GESTÃO DE COMPRAS</p><h1>Ordens de compra</h1><p className="subtitle">Emita, acompanhe pagamentos e consulte o histórico de cada ordem.</p></div>
       <div className="heading-actions"><button type="button" className={tab === 'nova' ? 'tab active' : 'tab'} onClick={() => { setTab('nova'); setMessage(''); }}>＋ Nova ordem</button><button type="button" className={tab === 'historico' ? 'tab active' : 'tab'} onClick={() => { setTab('historico'); setMessage(''); }}>☷ Acompanhamento</button></div>
     </div>
     {message && <div className="notice" role="status"><span>{message}</span><button type="button" onClick={() => setMessage('')} aria-label="Fechar aviso">×</button></div>}
 
-    {tab === 'nova' ? <>
+    {tab === 'nova' ? <div className="new-order">
       <div className="form-toolbar"><div><h2>Nova ordem de compra</h2><p>Preencha os dados para registrar e gerar a ordem em PDF.</p></div><div className="toolbar-buttons"><button type="button" className="outline" onClick={() => window.print()}>Imprimir / PDF</button><button type="button" className="outline" onClick={clear}>Limpar</button></div></div>
       <main className="purchase-sheet">
         <header className="sheet-header"><img src="/pmais.jpeg" alt="Porto Mais" /><div><h2>ORDEM DE COMPRA</h2><label>Data<input type="date" value={date} onChange={e => setDate(e.target.value)} /><span className="print-value">{dateBR(date)}</span></label></div></header>
@@ -164,7 +164,7 @@ export default function Compras() {
         <section className="purchase-signature"><strong>Douglas Amaral</strong><span>Eventos Porto Mais</span><small>Assinatura do responsável pela aprovação</small></section>
       </main>
       <div className="save-bar"><span>Após salvar, a ordem ficará disponível no acompanhamento de pagamentos.</span><button type="button" onClick={saveOrder} disabled={saving}>{saving ? 'Salvando...' : 'Salvar ordem de compra'}</button></div>
-    </> : <section className="tracking">
+    </div> : <section className="tracking">
       <div className="kpis">
         <article><span>Em aberto</span><strong>{totals.abertas}</strong><small>Ordens aguardando quitação</small></article>
         <article><span>Quitadas</span><strong>{totals.pagas}</strong><small>Pagamento concluído</small></article>
@@ -215,5 +215,5 @@ export default function Compras() {
     @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-columns{grid-template-columns:1fr}.purchase-sheet{padding:28px}.detail-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){.purchase-page{padding:18px 12px 30px}.purchase-heading{align-items:flex-start}.heading-actions{width:100%}.heading-actions .tab{flex:1;padding:10px 8px;font-size:12px}.form-toolbar{align-items:flex-start;flex-direction:column}.toolbar-buttons{width:100%}.toolbar-buttons button{flex:1}.purchase-sheet{padding:17px;border-radius:10px;min-height:0}.purchase-grid{grid-template-columns:1fr}.wide{grid-column:auto}.sheet-header img{width:105px}.sheet-header h2{font-size:16px}.purchase-table-wrap table{min-width:570px}.save-bar{align-items:stretch;flex-direction:column}.save-bar button{width:100%}.kpis{gap:8px}.kpis article{padding:13px}.kpis strong{font-size:21px}.list-heading{align-items:flex-start}.detail-panel{padding:15px}.payment-form{grid-template-columns:1fr}.payment-form .full{grid-column:auto}.cancel-row{align-items:flex-start;flex-direction:column}.cancel-button{width:100%}}
     @media print{.purchase-page{background:#fff;padding:0;font-size:12px}.purchase-heading,.form-toolbar,.notice,.save-bar,.purchase-tools,.no-print,.menu-wrap{display:none!important}.purchase-sheet{max-width:none;min-height:0;margin:0;padding:0;box-shadow:none;border:0;border-radius:0}input,textarea,select{display:none!important}.print-value{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:normal;margin-top:6px;line-height:1.4}.purchase-grid{grid-template-columns:1fr 1fr;gap:14px}.purchase-table-wrap{overflow:visible;border:0}table{min-width:0!important;width:100%}.purchase-table-wrap th{background:#eee!important;color:#222!important;border-top:1px solid #999;border-bottom:1px solid #999}.purchase-table-wrap td{border-bottom:1px solid #ddd}tr{break-inside:avoid}.purchase-summary,.purchase-signature{break-inside:avoid}.purchase-signature{margin-top:65px}.sheet-header img{width:130px}@page{size:A4;margin:15mm}}
-  `}</style></div></></AuthGate>;
+  `}</style></div></div></AuthGate>;
 }
