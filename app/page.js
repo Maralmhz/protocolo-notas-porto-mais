@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import AuthGate from './components/AuthGate';
 
 const modulos = [
@@ -15,8 +16,10 @@ const modulos = [
 ];
 
 export default function Home() {
-  const data = new Date();
-  const dataHoje = data.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  const [dataHoje, setDataHoje] = useState('');
+  useEffect(() => {
+    setDataHoje(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }));
+  }, []);
 
   return (
     <AuthGate>
