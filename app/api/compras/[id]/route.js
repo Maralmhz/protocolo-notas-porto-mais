@@ -9,12 +9,15 @@ async function ensureTables() {
     status TEXT NOT NULL DEFAULT 'Aguardando pagamento', observacao TEXT,
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(), atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`;
+  await sql`ALTER TABLE compras_ordens ADD COLUMN IF NOT EXISTS forma_pagamento TEXT`;
+  await sql`ALTER TABLE compras_ordens ADD COLUMN IF NOT EXISTS chave_pix TEXT`;
   await sql`CREATE TABLE IF NOT EXISTS compras_pagamentos (
     id BIGSERIAL PRIMARY KEY, ordem_id BIGINT NOT NULL REFERENCES compras_ordens(id),
     valor NUMERIC(12,2) NOT NULL CHECK (valor > 0), data_pagamento DATE NOT NULL,
     forma TEXT, referencia TEXT, observacao TEXT,
     registrado_por TEXT NOT NULL DEFAULT 'Usuário do portal', criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`;
+  await sql`ALTER TABLE compras_pagamentos ADD COLUMN IF NOT EXISTS chave_pix TEXT`;
   await sql`CREATE TABLE IF NOT EXISTS compras_historico (
     id BIGSERIAL PRIMARY KEY, ordem_id BIGINT NOT NULL REFERENCES compras_ordens(id),
     acao TEXT NOT NULL, descricao TEXT NOT NULL,
@@ -65,13 +68,13 @@ export async function PUT(req, { params }) {
     const saldo = Number(ordem.total) - pago;
     if (valor > saldo + 0.005) return Response.json({ error: 'O valor informado é maior que o saldo pendente.' }, { status: 400 });
     const data = body.data_pagamento || new Date().toISOString().slice(0,10);
-    await sql`INSERT INTO compras_pagamentos (ordem_id, valor, data_pagamento, forma, referencia, observacao, registrado_por)
-      VALUES (${id}, ${valor}, ${data}, ${String(body.forma || '').trim()}, ${String(body.referencia || '').trim()},
+    await sql`INSERT INTO compras_pagamentos (ordem_id, valor, data_pagamento, forma, chave_pix, referencia, observacao, registrado_por)
+      VALUES (${id}, ${valor}, ${data}, ${String(body.forma || '').trim()}, ${String(body.forma || '') === 'PIX' ? String(body.chave_pix || '').trim() : ''}, ${String(body.referencia || '').trim()},
       ${String(body.observacao || '').trim()}, ${responsavel})`;
     const novoPago = pago + valor;
     const novoStatus = novoPago >= Number(ordem.total) - 0.005 ? 'Pago' : 'Pagamento parcial';
     await sql`UPDATE compras_ordens SET status=${novoStatus}, atualizado_em=NOW() WHERE id=${id}`;
-    const descricao = `Pagamento de R$ ${valor.toFixed(2).replace('.', ',')} registrado em ${data.split('-').reverse().join('/')}. Forma: ${body.forma || 'não informada'}.`;
+    const descricao = `Pagamento de R$ ${valor.toFixed(2).replace('.', ',')} registrado em ${data.split('-').reverse().join('/')}. Forma: ${body.forma || 'não informada'}${body.forma === 'PIX' && body.chave_pix ? `. Chave PIX: ${String(body.chave_pix).trim()}` : ''}.`;
     await sql`INSERT INTO compras_historico (ordem_id, acao, descricao, responsavel)
       VALUES (${id}, ${novoStatus}, ${descricao}, ${responsavel})`;
     return Response.json({ ok: true, status: novoStatus, total_pago: novoPago, saldo: Math.max(0, Number(ordem.total)-novoPago) });
