@@ -50,7 +50,7 @@ export default function PortalIntro({ onAccess }) {
         <form className={`intro-access ${etapa === 'acesso' ? 'access-visible' : ''}`} onSubmit={entrar}>
           <div className="access-eyebrow">AMBIENTE RESTRITO</div>
           <h2>Acesso ao portal</h2>
-          <p>Informe a senha geral para acessar o ambiente de trabalho.</p>
+          <p>Informe seu PIN de acesso para entrar no ambiente de trabalho.</p>
           <input
             type="password"
             inputMode="numeric"
