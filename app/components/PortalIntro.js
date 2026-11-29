@@ -55,7 +55,7 @@ export default function PortalIntro({ onAccess }) {
             type="password"
             inputMode="numeric"
             autoComplete="current-password"
-            maxLength={4}
+            maxLength={8}
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\\D/g, '').slice(0, 4))}
             onKeyDown={(e) => e.key === 'Enter' && entrar(e)}
