@@ -116,13 +116,13 @@ export default function FinanceiroPage() {
           </select>
           <button onClick={novo} style={{ background: '#0B3D91', color: '#fff', border: 'none', borderRadius: 8, padding: '10px 16px', cursor: 'pointer' }}>+ Novo lancamento</button>
         </div>
-        <TabelaFinanceiro
+        <div className="financeiro-table"><TabelaFinanceiro
           itens={filtrados}
           onEditar={editar}
           onPagar={marcarPago}
           onAgendar={agendar}
           onDesfazerPagamento={desfazerPagamento}
-        />
+        /></div>
         {modalAberto && (
           <ModalLancamento
             item={editando}
