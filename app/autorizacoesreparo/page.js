@@ -8,6 +8,10 @@ const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d
 const dataBR = v => v ? String(v).split('-').reverse().join('/') : '—';
 const dinheiro = v => { const n = Number(String(v || '').replace(/\./g,'').replace(',','.')); return Number.isFinite(n) ? n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : 'R$ 0,00'; };
 
+function RepairField({label,value,onChange,placeholder='',type='text',wide=false}) {
+ return <label className={wide?'repair-wide':''}>{label}<input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/><span className="repair-print">{value || '—'}</span></label>;
+}
+
 export default function AutorizacoesReparo() {
  const [data,setData]=useState('');
  const [responsavel,setResponsavel]=useState('');
@@ -32,22 +36,21 @@ export default function AutorizacoesReparo() {
   ['Nº do evento',evento],['Associado / proprietário',associado],['Placa',placa],['Marca / modelo',veiculo],['Ano / modelo',ano],
   ['Forma de pagamento',forma === 'Outro' ? (formaOutra || 'Outro') : forma],['Valor total autorizado',dinheiro(valor)],['Parcelamento',parcelamento],['Modalidade da negociação',modalidade]
  ];
- const Field=({label,value,onChange,placeholder='',type='text',wide=false})=><label className={wide?'repair-wide':''}>{label}<input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/><span className="repair-print">{value || '—'}</span></label>;
  return <AuthGate><div className="repair-root"><MenuPrincipal/><main className="repair-page">
   <div className="repair-heading no-print"><div><Link href="/" className="repair-back">← Início</Link><p className="repair-eyebrow">GESTÃO DE EVENTOS</p><h1>Autorização de reparo</h1><p>Preencha os dados da negociação e imprima o documento para a oficina.</p></div><button onClick={()=>window.print()}>Imprimir / PDF</button></div>
   <article className="repair-sheet">
    <header className="repair-header">{mostrarLogo && <img src="/pmais.jpeg" alt="Porto Mais"/>}<div className="repair-title-block"><h2>AUTORIZAÇÃO DE REPARO</h2><label>Data de emissão<input type="date" value={data} onChange={e=>setData(e.target.value)}/><span className="repair-print">{dataBR(data)}</span></label></div><div className="repair-brand-controls no-print"><label>Empresa / associação<input value={entidade} onChange={e=>setEntidade(e.target.value)} placeholder="Nome da empresa ou associação"/></label><label className="repair-logo-toggle"><input type="checkbox" checked={mostrarLogo} onChange={e=>setMostrarLogo(e.target.checked)}/> Exibir logo Porto Mais</label></div><div className="repair-print repair-company-print">{entidade || '—'}</div></header>
    <section className="repair-grid">
-    <Field label="Responsável pela autorização" value={responsavel} onChange={setResponsavel} placeholder="Nome do responsável"/>
-    <Field label="Oficina / razão social" value={oficina} onChange={setOficina} placeholder="Nome da oficina"/>
-    <Field label="Contato da oficina" value={contato} onChange={setContato} placeholder="Telefone ou e-mail"/>
-    <Field label="Número do evento" value={evento} onChange={setEvento} placeholder="Identificação do evento"/>
-    <Field label="Associado / proprietário" value={associado} onChange={setAssociado} placeholder="Nome completo"/>
-    <Field label="Placa" value={placa} onChange={v=>setPlaca(v.toUpperCase())} placeholder="ABC1D23"/>
-    <Field label="Marca / modelo" value={veiculo} onChange={setVeiculo} placeholder="Marca e modelo"/>
-    <Field label="Ano / modelo" value={ano} onChange={setAno} placeholder="2022/2023"/>
+    <RepairField label="Responsável pela autorização" value={responsavel} onChange={setResponsavel} placeholder="Nome do responsável"/>
+    <RepairField label="Oficina / razão social" value={oficina} onChange={setOficina} placeholder="Nome da oficina"/>
+    <RepairField label="Contato da oficina" value={contato} onChange={setContato} placeholder="Telefone ou e-mail"/>
+    <RepairField label="Número do evento" value={evento} onChange={setEvento} placeholder="Identificação do evento"/>
+    <RepairField label="Associado / proprietário" value={associado} onChange={setAssociado} placeholder="Nome completo"/>
+    <RepairField label="Placa" value={placa} onChange={v=>setPlaca(v.toUpperCase())} placeholder="ABC1D23"/>
+    <RepairField label="Marca / modelo" value={veiculo} onChange={setVeiculo} placeholder="Marca e modelo"/>
+    <RepairField label="Ano / modelo" value={ano} onChange={setAno} placeholder="2022/2023"/>
     <label>Forma de pagamento<select value={forma} onChange={e=>setForma(e.target.value)}>{['PIX','Transferência','Boleto','Hinova','Lumen','Factory','Cartão','A combinar','Outro'].map(x=><option key={x}>{x}</option>)}</select>{forma === 'Outro' && <input className="repair-extra-payment" value={formaOutra} onChange={e=>setFormaOutra(e.target.value)} placeholder="Informe o nome"/>}<span className="repair-print">{forma === 'Outro' ? (formaOutra || 'Outro') : forma}</span></label>
-    <Field label="Valor total autorizado (R$)" value={valor} onChange={setValor} placeholder="0,00"/>
+    <RepairField label="Valor total autorizado (R$)" value={valor} onChange={setValor} placeholder="0,00"/>
     <label>Parcelamento<select value={parcelamento} onChange={e=>setParcelamento(e.target.value)}>{['À vista','2x','3x','4x','5x','6x','Conforme negociação'].map(x=><option key={x}>{x}</option>)}</select><span className="repair-print">{parcelamento}</span></label>
     <label className="repair-wide">Modalidade da negociação<select value={modalidade} onChange={e=>setModalidade(e.target.value)}><option>Pacote fechado</option><option>Mão de obra com peças fornecidas pela associação</option><option>Composição mista conforme orçamento aprovado</option><option>Conforme orçamento aprovado</option></select><span className="repair-print">{modalidade}</span></label>
    </section>
