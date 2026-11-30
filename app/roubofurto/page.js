@@ -167,7 +167,7 @@ export default function RouboFurtoPage() {
   const ativos=lista.filter(r=>!statusFinalizado(r));
   const alertas=ativos.filter(r=>prazoInfo(r).tipo==='alerta').length;
   const vencidos=ativos.filter(r=>prazoInfo(r).tipo==='vencido').length;
-  const processosComAlerta=ativos.filter(r=>['alerta','vencido'].includes(prazoInfo(r).tipo)).sort((a,b)=>dateUTC(a.data_indenizacao)-dateUTC(b.data_indenizacao));
+  const processosComAlerta=ativos.sort((a,b)=>{ const pa=prazoInfo(a), pb=prazoInfo(b); const prioridade={vencido:0,alerta:1,regular:2,sem_data:3}; return (prioridade[pa.tipo]??4)-(prioridade[pb.tipo]??4) || (dateUTC(a.data_indenizacao)??Infinity)-(dateUTC(b.data_indenizacao)??Infinity); });
   const encontrados=lista.filter(r=>statusAchou(situacaoEfetiva(r))).length;
   const negados=lista.filter(r=>statusNegado(situacaoEfetiva(r))).length;
 
@@ -197,8 +197,8 @@ export default function RouboFurtoPage() {
     {erro && <div className="rf-error">{erro}</div>}
 
     {processosComAlerta.length>0 && <section className="rf-alert-center">
-      <div className="rf-alert-center-head"><div><strong>Alertas de prazo</strong><span>Atualização automática enquanto esta tela estiver aberta.</span></div><b>{processosComAlerta.length} pendência(s)</b></div>
-      <div className="rf-alert-list">{processosComAlerta.map(r=>{const p=prazoInfo(r);return <div key={r.id} className={'rf-alert-item '+(p.tipo==='vencido'?'overdue':'upcoming')}><div><strong>{r.associado}</strong><small>{r.veiculo||'Veículo não informado'} · {r.placa||'Sem placa'}</small></div><div className="rf-alert-date"><b>{p.tipo==='vencido'?'PRAZO VENCIDO':'LIGAR / NEGOCIAR'}</b><span>Data de indenização: {fmtDate(r.data_indenizacao)}</span><small>{p.tipo==='vencido'?Math.abs(p.restante)+' dia(s) de atraso':'Faltam '+p.restante+' dia(s) · alerta desde '+fmtDate(p.alertaEm)}</small></div></div>})}</div>
+      <div className="rf-alert-center-head"><div><strong>Pendências</strong><span>Somente processos em andamento ou com prazo vencido. Localizados, negados e acordos ficam fora desta lista.</span></div><b>{processosComAlerta.length} pendência(s)</b></div>
+      <div className="rf-alert-list">{processosComAlerta.map(r=>{const p=prazoInfo(r);return <div key={r.id} className={'rf-alert-item '+(p.tipo==='vencido'?'overdue':'upcoming')}><div><strong>{r.associado}</strong><small>{r.veiculo||'Veículo não informado'} · {r.placa||'Sem placa'}</small></div><div className="rf-alert-date"><b>{p.tipo==='vencido'?'PRAZO VENCIDO':p.tipo==='alerta'?'PREPARAR ACORDO':'EM ANDAMENTO'}</b><span>Data de indenização: {fmtDate(r.data_indenizacao)}</span><small>{p.tipo==='vencido'?Math.abs(p.restante)+' dia(s) de atraso':p.tipo==='alerta'?'Faltam '+p.restante+' dia(s) · alerta desde '+fmtDate(p.alertaEm):p.tipo==='regular'?'Faltam '+p.restante+' dia(s) para a data de indenização':'Data de indenização não informada'}</small></div></div>})}</div>
     </section>}
 
     <section className="rf-kpis">
