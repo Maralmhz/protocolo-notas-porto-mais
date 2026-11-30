@@ -135,6 +135,15 @@ export default function Compras() {
     window.setTimeout(() => window.print(), 250);
   }
 
+  async function reopenOrderForEdit(id) {
+    try {
+      const response = await fetch(`/api/compras/${id}`, { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Não foi possível reabrir a ordem.');
+      editOrder(data.ordem);
+    } catch (error) { setMessage(error.message); }
+  }
+
   async function registerPayment() {
     if (!selected || !payment.valor) { setMessage('Informe o valor pago.'); return; }
     try {
@@ -225,7 +234,7 @@ export default function Compras() {
       <div className="list-heading"><div><h2>Histórico de ordens</h2><p>Selecione uma ordem para conferir pagamentos e movimentações.</p></div><button type="button" className="outline" onClick={loadOrders}>↻ Atualizar</button></div>
       <div className="orders-table-wrap"><table className="orders-table"><thead><tr><th>Ordem</th><th>Data</th><th>Fornecedor</th><th>Placa</th><th>Valor</th><th>Pago</th><th>Saldo</th><th>Status</th><th /></tr></thead><tbody>
         {loading ? <tr><td colSpan="9" className="empty">Carregando ordens...</td></tr> : orders.length === 0 ? <tr><td colSpan="9" className="empty">Nenhuma ordem registrada ainda.</td></tr> : orders.map(order => <tr key={order.id} className={selected === order.id ? 'selected' : ''}>
-          <td><strong>#{order.id}</strong></td><td>{dateBR(order.data_ordem)}</td><td>{order.fornecedor}</td><td>{order.placa || '—'}</td><td>{money(order.total)}</td><td>{money(order.total_pago)}</td><td>{money(order.saldo)}</td><td><span className={`status ${statusClass(order.status)}`}>{order.status}</span></td><td><button type="button" className="details-button" onClick={() => openDetails(order.id)}>Ver detalhes</button></td>
+          <td><strong>#{order.id}</strong></td><td>{dateBR(order.data_ordem)}</td><td>{order.fornecedor}</td><td>{order.placa || '—'}</td><td>{money(order.total)}</td><td>{money(order.total_pago)}</td><td>{money(order.saldo)}</td><td><span className={`status ${statusClass(order.status)}`}>{order.status}</span></td><td><div className="row-order-actions"><button type="button" className="details-button" onClick={() => openDetails(order.id)}>Ver detalhes</button>{order.status !== 'Cancelada' && <button type="button" className="details-button edit-row-button" onClick={() => reopenOrderForEdit(order.id)}>Editar</button>}</div></td>
         </tr>)}
       </tbody></table></div>
 
