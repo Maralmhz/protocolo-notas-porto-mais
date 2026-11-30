@@ -44,6 +44,7 @@ export default function Compras() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [selected, setSelected] = useState(null);
+  const [editingId, setEditingId] = useState(null);
   const [details, setDetails] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [payment, setPayment] = useState({ valor: '', data_pagamento: today(), forma: 'PIX', chave_pix: '', referencia: '', observacao: '', responsavel: '' });
@@ -70,7 +71,7 @@ export default function Compras() {
   }
   function clear() {
     if (!window.confirm('Limpar todos os dados desta ordem de compra?')) return;
-    setDate(today()); setBuyer(''); setPlate(''); setSupplier(''); setFormaPagamento('PIX'); setChavePix(''); setFreight(''); setItems([emptyItem()]); setObservacao('');
+    setDate(today()); setBuyer(''); setPlate(''); setSupplier(''); setFormaPagamento('PIX'); setChavePix(''); setFreight(''); setItems([emptyItem()]); setObservacao(''); setEditingId(null);
   }
   async function saveOrder() {
     const validItems = items.filter(item => item.description.trim() && numeric(item.quantity) > 0 && numeric(item.price) > 0)
@@ -81,14 +82,17 @@ export default function Compras() {
     }
     setSaving(true); setMessage('');
     try {
-      const response = await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data_ordem: date, comprador: buyer, placa: plate, fornecedor: supplier, forma_pagamento: formaPagamento, chave_pix: formaPagamento === 'PIX' ? chavePix.trim() : '', frete: numeric(freight), itens: validItems, total, observacao }) });
+      const payload = { data_ordem: date, comprador: buyer, placa: plate, fornecedor: supplier, forma_pagamento: formaPagamento, chave_pix: formaPagamento === 'PIX' ? chavePix.trim() : '', frete: numeric(freight), itens: validItems, total, observacao };
+      const response = await fetch(editingId ? `/api/compras/${editingId}` : '/api/compras', { method: editingId ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Não foi possível salvar a ordem.');
+      const savedId = editingId || data.id;
       await loadOrders();
-      setSelected(data.id);
+      setSelected(savedId);
       setTab('historico');
-      setMessage(`Ordem #${data.id} salva. Agora ela já aparece no acompanhamento de pagamentos.`);
+      setEditingId(null);
+      setMessage(`Ordem #${savedId} ${editingId ? 'atualizada' : 'salva'} com sucesso. Abrindo impressão...`);
+      window.setTimeout(() => window.print(), 250);
     } catch (error) { setMessage(error.message); }
     finally { setSaving(false); }
   }
@@ -101,6 +105,25 @@ export default function Compras() {
       if (!response.ok) throw new Error(data.error || 'Não foi possível abrir a ordem.');
       setDetails(data);
       setPayment(p => ({ ...p, valor: String(data.ordem.saldo || ''), data_pagamento: today() }));
+  function editOrder(order) {
+    if (!order || order.status === 'Cancelada') { setMessage('Não é possível editar uma ordem cancelada.'); return; }
+    setEditingId(order.id);
+    setDate(String(order.data_ordem || '').slice(0,10));
+    setBuyer(order.comprador || '');
+    setPlate(order.placa || '');
+    setSupplier(order.fornecedor || '');
+    setFormaPagamento(order.forma_pagamento || 'PIX');
+    setChavePix(order.chave_pix || '');
+    setFreight(String(order.frete ?? ''));
+    setItems((order.itens || []).map(item => ({ description: item.descricao || '', quantity: String(item.quantidade ?? '1'), price: String(item.valor_unitario ?? '') })));
+    setObservacao(order.observacao || '');
+    setTab('nova');
+    setDetails(null);
+    setMessage(`Editando ordem #${order.id}. Ao imprimir, as alterações serão salvas na mesma ordem.`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+
     } catch (error) { setMessage(error.message); }
     finally { setDetailLoading(false); }
   }
@@ -143,7 +166,7 @@ export default function Compras() {
     {message && <div className="notice" role="status"><span>{message}</span><button type="button" onClick={() => setMessage('')} aria-label="Fechar aviso">×</button></div>}
 
     {tab === 'nova' ? <div className="new-order">
-      <div className="form-toolbar"><div><h2>Nova ordem de compra</h2><p>Preencha os dados para registrar e gerar a ordem em PDF.</p></div><div className="toolbar-buttons"><button type="button" className="outline" onClick={() => window.print()}>Imprimir / PDF</button><button type="button" className="outline" onClick={clear}>Limpar</button></div></div>
+      <div className="form-toolbar"><div><h2>{editingId ? `Editar ordem #${editingId}` : 'Nova ordem de compra'}</h2><p>Preencha os dados para registrar e gerar a ordem em PDF.</p></div><div className="toolbar-buttons"><button type="button" className="outline" onClick={saveOrder} disabled={saving}>{saving ? 'Salvando...' : 'Salvar e imprimir / PDF'}</button><button type="button" className="outline" onClick={clear}>Limpar</button></div></div>
       <main className="purchase-sheet">
         <header className="sheet-header"><img src="/pmais.jpeg" alt="Porto Mais" /><div><h2>ORDEM DE COMPRA</h2><label>Data<input type="date" value={date} onChange={e => setDate(e.target.value)} /><span className="print-value">{dateBR(date)}</span></label></div></header>
         <section className="purchase-grid">
@@ -167,7 +190,7 @@ export default function Compras() {
         <label className="observacao-label">Observações<textarea value={observacao} onChange={e => setObservacao(e.target.value)} placeholder="Informações adicionais, prazo combinado, condição de pagamento..." /><span className="print-value">{observacao || '—'}</span></label>
         <section className="purchase-signature"><strong>Douglas Amaral</strong><span>Eventos Porto Mais</span><small>Assinatura do responsável pela aprovação</small></section>
       </main>
-      <div className="save-bar"><span>Após salvar, a ordem ficará disponível no acompanhamento de pagamentos.</span><button type="button" onClick={saveOrder} disabled={saving}>{saving ? 'Salvando...' : 'Salvar ordem de compra'}</button></div>
+      <div className="save-bar"><span>Após salvar, a ordem ficará disponível no acompanhamento de pagamentos.</span><button type="button" onClick={saveOrder} disabled={saving}>{saving ? 'Salvando...' : editingId ? 'Salvar alterações e imprimir' : 'Salvar ordem e imprimir'}</button></div>
     </div> : <section className="tracking">
       <div className="kpis">
         <article><span>Em aberto</span><strong>{totals.abertas}</strong><small>Ordens aguardando quitação</small></article>
@@ -183,9 +206,9 @@ export default function Compras() {
       </tbody></table></div>
 
       {selected && <div className="detail-panel">
-        <div className="detail-heading"><div><p className="eyebrow">DETALHES DA ORDEM #{selected}</p><h2>{details?.ordem?.fornecedor || 'Carregando...'}</h2></div><button type="button" className="close-detail" onClick={() => { setSelected(null); setDetails(null); }}>×</button></div>
+        <div className="detail-heading"><div><p className="eyebrow">DETALHES DA ORDEM #{selected}</p><h2>{details?.ordem?.fornecedor || 'Carregando...'}</h2></div><div className="detail-actions">{details && details.ordem.status !== 'Cancelada' && <><button type="button" className="outline" onClick={() => editOrder(details.ordem)}>✎ Editar ordem</button><button type="button" className="outline" onClick={() => { editOrder(details.ordem); window.setTimeout(() => window.print(), 350); }}>Imprimir / PDF</button></>}<button type="button" className="close-detail" onClick={() => { setSelected(null); setDetails(null); }}>×</button></div></div>
         {detailLoading || !details ? <p>Carregando histórico...</p> : <>
-          <div className="detail-summary"><div><span>Valor total</span><strong>{money(details.ordem.total)}</strong></div><div><span>Total pago</span><strong>{money(details.ordem.total_pago)}</strong></div><div><span>Saldo</span><strong>{money(details.ordem.saldo)}</strong></div><div><span>Status</span><strong><span className={`status ${statusClass(details.ordem.status)}`}>{details.ordem.status}</span></strong></div></div>
+          <div className="order-data-summary"><div><span>Data</span><strong>{dateBR(details.ordem.data_ordem)}</strong></div><div><span>Comprador</span><strong>{details.ordem.comprador || '—'}</strong></div><div><span>Placa</span><strong>{details.ordem.placa || '—'}</strong></div><div><span>Forma de pagamento</span><strong>{details.ordem.forma_pagamento || '—'}</strong></div><div><span>Chave PIX</span><strong>{details.ordem.chave_pix || '—'}</strong></div><div><span>Frete</span><strong>{money(details.ordem.frete)}</strong></div><div className="full"><span>Observações</span><strong>{details.ordem.observacao || '—'}</strong></div></div><div className="detail-summary"><div><span>Valor total</span><strong>{money(details.ordem.total)}</strong></div><div><span>Total pago</span><strong>{money(details.ordem.total_pago)}</strong></div><div><span>Saldo</span><strong>{money(details.ordem.saldo)}</strong></div><div><span>Status</span><strong><span className={`status ${statusClass(details.ordem.status)}`}>{details.ordem.status}</span></strong></div></div>
           <div className="detail-columns">
             <div><h3>Itens da ordem</h3><ul className="item-list">{(details.ordem.itens || []).map((item, index) => <li key={index}><span>{item.descricao} <small>({item.quantidade} × {money(item.valor_unitario)})</small></span><strong>{money(item.total)}</strong></li>)}</ul></div>
             <div><h3>Registrar pagamento</h3>{details.ordem.status === 'Cancelada' || Number(details.ordem.saldo) <= 0 ? <p className="muted">Não há saldo disponível para pagamento.</p> : <div className="payment-form">
