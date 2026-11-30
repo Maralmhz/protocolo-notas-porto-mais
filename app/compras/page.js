@@ -89,7 +89,7 @@ export default function Compras() {
       const savedId = editingId || data.id;
       await loadOrders();
       setSelected(savedId);
-      setTab('historico');
+      setTab('nova');
       setEditingId(null);
       setMessage(`Ordem #${savedId} ${editingId ? 'atualizada' : 'salva'} com sucesso. Abrindo impressão...`);
       window.setTimeout(() => window.print(), 250);
@@ -206,7 +206,7 @@ export default function Compras() {
       </tbody></table></div>
 
       {selected && <div className="detail-panel">
-        <div className="detail-heading"><div><p className="eyebrow">DETALHES DA ORDEM #{selected}</p><h2>{details?.ordem?.fornecedor || 'Carregando...'}</h2></div><div className="detail-actions">{details && details.ordem.status !== 'Cancelada' && <><button type="button" className="outline" onClick={() => editOrder(details.ordem)}>✎ Editar ordem</button><button type="button" className="outline" onClick={() => { editOrder(details.ordem); window.setTimeout(() => window.print(), 350); }}>Imprimir / PDF</button></>}<button type="button" className="close-detail" onClick={() => { setSelected(null); setDetails(null); }}>×</button></div></div>
+        <div className="detail-heading"><div><p className="eyebrow">DETALHES DA ORDEM #{selected}</p><h2>{details?.ordem?.fornecedor || 'Carregando...'}</h2></div><div className="detail-actions">{details && details.ordem.status !== 'Cancelada' && <><button type="button" className="outline" onClick={() => editOrder(details.ordem)}>✎ Editar ordem</button><button type="button" className="outline" onClick={() => { editOrder(details.ordem); window.setTimeout(() => window.print(), 800); }}>Imprimir / PDF</button></>}<button type="button" className="close-detail" onClick={() => { setSelected(null); setDetails(null); }}>×</button></div></div>
         {detailLoading || !details ? <p>Carregando histórico...</p> : <>
           <div className="order-data-summary"><div><span>Data</span><strong>{dateBR(details.ordem.data_ordem)}</strong></div><div><span>Comprador</span><strong>{details.ordem.comprador || '—'}</strong></div><div><span>Placa</span><strong>{details.ordem.placa || '—'}</strong></div><div><span>Forma de pagamento</span><strong>{details.ordem.forma_pagamento || '—'}</strong></div><div><span>Chave PIX</span><strong>{details.ordem.chave_pix || '—'}</strong></div><div><span>Frete</span><strong>{money(details.ordem.frete)}</strong></div><div className="full"><span>Observações</span><strong>{details.ordem.observacao || '—'}</strong></div></div><div className="detail-summary"><div><span>Valor total</span><strong>{money(details.ordem.total)}</strong></div><div><span>Total pago</span><strong>{money(details.ordem.total_pago)}</strong></div><div><span>Saldo</span><strong>{money(details.ordem.saldo)}</strong></div><div><span>Status</span><strong><span className={`status ${statusClass(details.ordem.status)}`}>{details.ordem.status}</span></strong></div></div>
           <div className="detail-columns">
