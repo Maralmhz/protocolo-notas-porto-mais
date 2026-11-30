@@ -193,11 +193,11 @@ export default function RouboFurtoPage() {
         <th>Associado / veículo</th><th>Placa</th><th>Valor</th><th>Indenização</th><th>Ligar até (30 dias antes)</th><th>Marco dos 90 dias</th><th>Prazo</th><th>Situação</th><th>Ações</th>
       </tr></thead><tbody>{filtrados.map(r=>{
         const p=prazoInfo(r);
-        return <tr key={r.id} className={p.tipo==='alerta'?'rf-row-alert':p.tipo==='vencido'?'rf-row-danger':r.status==='Veículo localizado'?'rf-row-found':r.status==='Negado'?'rf-row-denied':''}>
+        return <tr key={r.id} className={r.acordo_realizado || r.status==='Acordo realizado'?'rf-row-done':p.tipo==='alerta'?'rf-row-alert':p.tipo==='vencido'?'rf-row-danger':r.status==='Veículo localizado'?'rf-row-found':r.status==='Negado'?'rf-row-denied':''}>
           <td><strong>{r.associado}</strong><small>{r.veiculo || 'Veículo não informado'}</small>{r.status_detalhe&&<small className="rf-detail">{r.status_detalhe}</small>}{r.observacao_complementar&&<small className="rf-detail">{r.observacao_complementar}</small>}</td>
           <td>{r.placa || '—'}</td><td>{moeda(r.valor)}</td><td>{fmtDate(r.data_indenizacao)}</td><td>{fmtDate(p.alertaEm)}</td><td>{fmtDate(p.limite)}</td>
           <td><span className={'rf-pill '+p.tipo}>{p.texto}</span></td>
-          <td><span className={'rf-status '+(r.status==='Negado'?'denied':r.status==='Veículo localizado'?'found':r.status==='Acordo realizado'?'done':'')}>{r.status}</span></td>
+          <td><span className={'rf-status '+(r.acordo_realizado || r.status==='Acordo realizado'?'done':r.status==='Negado'?'denied':r.status==='Veículo localizado'?'found':'')}>{r.acordo_realizado || r.status==='Acordo realizado'?'Acordo realizado':r.status}</span></td>
           <td><div className="rf-actions"><button onClick={()=>editar(r)}>Editar</button><button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
         </tr>;
       })}</tbody></table></div>}
