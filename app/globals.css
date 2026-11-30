@@ -333,3 +333,7 @@ label{display:block;font-weight:700;font-size:12px;color:#42556e}input,textarea,
 .order-data-summary strong{display:block;margin-top:5px;color:#294660;font-size:12px;overflow-wrap:anywhere}
 .order-data-summary .full{grid-column:1/-1}
 @media(max-width:600px){.order-data-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-actions{justify-content:flex-start}}
+
+.delete-row-button,.delete-order-button{background:#fff!important;border:1px solid #e3b7b7!important;color:#a12d35!important}
+.delete-order-button{border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.delete-row-button:hover,.delete-order-button:hover{background:#fff3f3!important;border-color:#c75a60!important}
