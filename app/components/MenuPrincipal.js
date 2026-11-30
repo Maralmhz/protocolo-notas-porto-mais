@@ -9,6 +9,7 @@ const rotas = [
   { nome: "Notas fiscais", caminho: "/notasfiscais" },
   { nome: "Ordens de compra", caminho: "/ordensdecompra" },
   { nome: "Salvados", caminho: "/salvados" },
+  { nome: "Roubo e furto", caminho: "/roubofurto" },
   { nome: "Autorizações de reparo", caminho: "/autorizacoesreparo" },
 ];
 
