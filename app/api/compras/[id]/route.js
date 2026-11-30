@@ -69,7 +69,7 @@ export async function PATCH(req, { params }) {
       comprador=${comprador}, placa=${String(body.placa || '').trim()}, fornecedor=${fornecedor},
       itens=${JSON.stringify(itens)}, frete=${frete}, total=${total},
       observacao=${String(body.observacao || '').trim()}, forma_pagamento=${forma},
-      chave_pix=${chave}, atualizado_em=NOW() WHERE id=${id}`;
+      chave_pix=${chave}, status=CASE WHEN ${totalPago} >= ${total} - 0.005 THEN 'Pago' WHEN ${totalPago} > 0 THEN 'Pagamento parcial' ELSE 'Aguardando pagamento' END, atualizado_em=NOW() WHERE id=${id}`;
     await sql`INSERT INTO compras_historico (ordem_id, acao, descricao, responsavel)
       VALUES (${id}, 'Ordem editada', 'Dados da ordem, itens e condições de pagamento foram atualizados. Chave PIX: ' || CASE WHEN ${chave} = '' THEN 'não informada' ELSE ${chave} END, ${comprador})`;
     const [updated] = await sql`SELECT * FROM compras_ordens WHERE id=${id}`;
