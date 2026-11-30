@@ -299,3 +299,27 @@ label{display:block;font-weight:700;font-size:12px;color:#42556e}input,textarea,
     max-width: 100%;
   }
 }
+
+
+/* Impressão a partir do acompanhamento: imprime a ordem salva, sem reabrir o formulário */
+.print-order-only{display:none}
+.print-order-only p{margin:5px 0 0;color:#26384d;font-size:13px;overflow-wrap:anywhere}
+@media print{
+  body:has(.purchase-root){background:#fff!important}
+  .purchase-root> *{display:none!important}
+  .purchase-root> .print-order-only{display:block!important}
+  .print-order-only{position:static!important;width:100%!important;background:#fff!important}
+  .print-order-only .purchase-sheet{display:block!important;max-width:none!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;zoom:.9}
+  .print-order-only .sheet-header{padding-bottom:12px!important;margin-bottom:16px!important}
+  .print-order-only .sheet-header img{width:120px!important}
+  .print-order-only .purchase-grid{grid-template-columns:1fr 1fr!important;gap:12px 18px!important}
+  .print-order-only .purchase-grid>div{min-width:0}
+  .print-order-only .purchase-grid label,.print-order-only .observacao-label label{font-size:11px!important;color:#42556e!important}
+  .print-order-only .purchase-table-wrap{overflow:visible!important;border:0!important}
+  .print-order-only .purchase-table-wrap table{width:100%!important;min-width:0!important}
+  .print-order-only .purchase-table-wrap th{background:#eee!important;color:#222!important;border-top:1px solid #999;border-bottom:1px solid #999}
+  .print-order-only .purchase-table-wrap td{border-bottom:1px solid #ddd}
+  .print-order-only .purchase-summary{margin:18px 0 0 auto!important}
+  .print-order-only .purchase-signature{margin-top:60px!important}
+  @page{size:A4 portrait;margin:12mm}
+}
