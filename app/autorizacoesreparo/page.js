@@ -41,11 +41,12 @@ export default function AutorizacoesReparo() {
  const [atualizadoEm,setAtualizadoEm]=useState(null);
  const carregarDados=async()=>{try{const r=await fetch('/api/autorizacoesreparo');if(r.ok){const j=await r.json();setHistorico(j.autorizacoes||[]);setOficinas(j.oficinas||[]);}}catch(e){console.error(e);}};
  useEffect(()=>{carregarDados();},[]);
- const salvarAutorizacao=async()=>{
+ const salvarEImprimir=async()=>{
   setSalvando(true);setAviso('');
   const dados={data,responsavel,oficina,contato,evento,associado,placa,veiculo,ano,forma,formaOutra,entidade,mostrarLogo,valor,parcelamento,modalidade,observacoes};
+  if(!placa.trim()&&!oficina.trim()&&!evento.trim()&&!associado.trim()){setAviso('Preencha os dados da autorização antes de imprimir.');setSalvando(false);return;}
   try{const r=await fetch('/api/autorizacoesreparo',{method:editandoId?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(editandoId?{id:editandoId,dados}:dados)});
-   if(!r.ok)throw new Error('Não foi possível salvar.');await carregarDados();setAviso(editandoId?'Autorização atualizada com sucesso. A data da alteração foi registrada.':'Autorização salva no histórico.');setEditandoId(null);setAtualizadoEm(null);setAba('historico');
+   if(!r.ok)throw new Error('Não foi possível salvar a autorização.');await carregarDados();setAviso(editandoId?'Alterações salvas automaticamente.':'Autorização salva automaticamente no histórico.');setEditandoId(null);setAtualizadoEm(null);setTimeout(()=>window.print(),150);
   }catch(e){setAviso(e.message||'Erro ao salvar a autorização.');}finally{setSalvando(false);}
  };
  const carregarAutorizacao=(a,modoEdicao=false)=>{const d=a.dados||{};setEditandoId(modoEdicao?a.id:null);setAtualizadoEm(a.atualizado_em||null);setData(d.data||'');setResponsavel(d.responsavel||'');setOficina(d.oficina||'');setContato(d.contato||'');setEvento(d.evento||'');setAssociado(d.associado||'');setPlaca(d.placa||'');setVeiculo(d.veiculo||'');setAno(d.ano||'');setForma(d.forma||'PIX');setFormaOutra(d.formaOutra||'');setEntidade(d.entidade||'Porto Mais');setMostrarLogo(d.mostrarLogo!==false);setValor(d.valor||'');setParcelamento(d.parcelamento||'À vista');setModalidade(d.modalidade||'Pacote fechado');setObservacoes(d.observacoes||'');setAba('nova');setAviso(modoEdicao?'Editando autorização existente. Ao salvar, o sistema registrará a alteração e a data.':'Autorização carregada para consulta e impressão.');};
@@ -57,7 +58,7 @@ export default function AutorizacoesReparo() {
   ['Forma de pagamento',forma === 'Outro' ? (formaOutra || 'Outro') : forma],['Valor total autorizado',dinheiro(valor)],['Parcelamento',parcelamento],['Modalidade da negociação',modalidade]
  ];
  return <AuthGate><div className="repair-root"><MenuPrincipal/><main className="repair-page">
-  <div className="repair-heading no-print"><div><Link href="/" className="repair-back">← Início</Link><p className="repair-eyebrow">GESTÃO DE EVENTOS</p><h1>Autorizações de reparo</h1><p>Emita documentos e consulte o histórico de autorizações.</p></div>{aba==='nova' && <div className="repair-heading-actions"><button onClick={salvarAutorizacao} disabled={salvando}>{salvando?'Salvando...':editandoId?'Salvar alterações':'Salvar no histórico'}</button><button onClick={()=>window.print()}>Imprimir / PDF</button></div>}</div>
+  <div className="repair-heading no-print"><div><Link href="/" className="repair-back">← Início</Link><p className="repair-eyebrow">GESTÃO DE EVENTOS</p><h1>Autorizações de reparo</h1><p>Emita documentos e consulte o histórico de autorizações.</p></div>{aba==='nova' && <div className="repair-heading-actions"><button onClick={salvarEImprimir} disabled={salvando}>{salvando?'Salvando...':'Imprimir / PDF'}</button></div>}</div>
   <div className="repair-tabs no-print"><button className={aba==='nova'?'active':''} onClick={()=>{setAba('nova');setEditandoId(null);setAtualizadoEm(null);setAviso('');}}>Nova autorização</button><button className={aba==='historico'?'active':''} onClick={()=>{setAba('historico');setAviso('');}}>Histórico ({historico.length})</button></div>
   {aviso && <p className="repair-notice no-print">{aviso}</p>}
   {aba==='historico' ? <section className="repair-history no-print"><div className="repair-history-top"><div><h2>Autorizações salvas</h2><p>Consulte, pesquise e imprima documentos anteriores.</p></div><input value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar por placa, oficina ou evento..."/></div>
@@ -86,7 +87,7 @@ export default function AutorizacoesReparo() {
    <footer className="repair-signatures"><div><span></span><strong>Responsável pela autorização</strong><small>{entidade || '—'}</small></div><div><span></span><strong>Responsável pela oficina</strong><small>Ciência e concordância</small></div></footer>
    <p className="repair-footer">{entidade || 'Documento de autorização de reparo'} · Documento de autorização de reparo</p>
   </article>
-  <div className="repair-actions no-print"><span>Salve a autorização para mantê-la no histórico e reutilizar os dados da oficina.</span><div><button onClick={salvarAutorizacao} disabled={salvando}>{salvando?'Salvando...':'Salvar no histórico'}</button><button onClick={()=>window.print()}>Imprimir autorização</button></div></div>
+  <div className="repair-actions no-print"><span>A autorização será salva automaticamente no histórico ao imprimir ou gerar o PDF.</span><div><button onClick={salvarEImprimir} disabled={salvando}>{salvando?'Salvando...':'Imprimir autorização'}</button></div></div>
  </>}
  </main></div>
  <style jsx>{`
