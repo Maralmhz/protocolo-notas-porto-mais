@@ -11,9 +11,18 @@ const vazio = {
 };
 const situacoes = ['Em acompanhamento','Achou veículo','Negado','Acordo realizado','Encerrado'];
 const statusNormalizado = status => String(status || '').trim();
+const textoChave = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase();
+const situacaoEfetiva = row => {
+  const atual = statusNormalizado(row.status);
+  if (['Negado','Achou veículo','Veículo localizado','Acordo realizado','Encerrado'].includes(atual)) return atual;
+  const detalhe = textoChave([row.status_detalhe,row.observacao_complementar].join(' '));
+  if (detalhe.includes('NEGAD')) return 'Negado';
+  if (/(ACHOU|LOCALIZ|ENCONTR|RECUPER)/.test(detalhe)) return 'Achou veículo';
+  return atual;
+};
 const statusAchou = status => ['Achou veículo','Veículo localizado'].includes(statusNormalizado(status));
 const statusNegado = status => statusNormalizado(status) === 'Negado';
-const statusFinalizado = row => Boolean(row.acordo_realizado) || ['Acordo realizado','Encerrado'].includes(statusNormalizado(row.status)) || statusAchou(row.status) || statusNegado(row.status);
+const statusFinalizado = row => Boolean(row.acordo_realizado) || ['Acordo realizado','Encerrado'].includes(situacaoEfetiva(row)) || statusAchou(situacaoEfetiva(row)) || statusNegado(situacaoEfetiva(row));
 
 function isoDate(value) {
   if (!value) return '';
@@ -42,11 +51,12 @@ function prazoInfo(row) {
   const alertaEm = addDays(row.data_indenizacao,-30);
   const limite = isoDate(row.data_indenizacao);
   if (statusFinalizado(row)) {
-    const texto = row.acordo_realizado || statusNormalizado(row.status) === 'Acordo realizado'
+    const situacao = situacaoEfetiva(row);
+    const texto = row.acordo_realizado || situacao === 'Acordo realizado'
       ? 'Acordo realizado'
-      : statusNegado(row.status)
+      : statusNegado(situacao)
         ? 'Finalizado · negado'
-        : statusAchou(row.status)
+        : statusAchou(situacao)
           ? 'Finalizado · veículo localizado'
           : 'Encerrado';
     return { tipo:'concluido', texto, restante, alertaEm, limite };
@@ -146,13 +156,14 @@ export default function RouboFurtoPage() {
   const alertas=ativos.filter(r=>prazoInfo(r).tipo==='alerta').length;
   const vencidos=ativos.filter(r=>prazoInfo(r).tipo==='vencido').length;
   const processosComAlerta=ativos.filter(r=>['alerta','vencido'].includes(prazoInfo(r).tipo)).sort((a,b)=>dateUTC(a.data_indenizacao)-dateUTC(b.data_indenizacao));
-  const encontrados=lista.filter(r=>statusAchou(r.status)).length;
-  const negados=lista.filter(r=>statusNegado(r.status)).length;
+  const encontrados=lista.filter(r=>statusAchou(situacaoEfetiva(r))).length;
+  const negados=lista.filter(r=>statusNegado(situacaoEfetiva(r))).length;
 
   const filtrados=useMemo(()=>lista.filter(r=>{
     const q=busca.trim().toLowerCase();
     const matchBusca=!q || [r.associado,r.placa,r.veiculo,r.status_detalhe,r.observacao_complementar].some(v=>String(v||'').toLowerCase().includes(q));
-    const matchStatus=filtroStatus==='Todos'||(filtroStatus==='Achou veículo' ? statusAchou(r.status) : filtroStatus==='Negado' ? statusNegado(r.status) : statusNormalizado(r.status)===filtroStatus);
+    const situacao = situacaoEfetiva(r);
+    const matchStatus=filtroStatus==='Todos'||(filtroStatus==='Achou veículo' ? statusAchou(situacao) : filtroStatus==='Negado' ? statusNegado(situacao) : situacao===filtroStatus);
     const prazo=prazoInfo(r).tipo;
     const matchPrazo=filtroPrazo==='Todos'||(filtroPrazo==='Alerta de acordo'&&prazo==='alerta')||(filtroPrazo==='Prazo vencido'&&prazo==='vencido')||(filtroPrazo==='Sem data'&&prazo==='sem_data')||(filtroPrazo==='Dentro do prazo'&&prazo==='regular')||(filtroPrazo==='Acordo/encerrados'&&prazo==='concluido');
     return matchBusca&&matchStatus&&matchPrazo;
@@ -225,12 +236,13 @@ export default function RouboFurtoPage() {
         <th>Associado / veículo</th><th>Placa</th><th>Valor</th><th>Data de indenização</th><th>Ligar até (30 dias antes)</th><th>Prazo</th><th>Situação</th><th>Ações</th>
       </tr></thead><tbody>{filtrados.map(r=>{
         const p=prazoInfo(r);
-        return <tr key={r.id} className={r.acordo_realizado || r.status==='Acordo realizado'?'rf-row-done':statusNegado(r.status)?'rf-row-denied':statusAchou(r.status)?'rf-row-found':p.tipo==='alerta'?'rf-row-alert':p.tipo==='vencido'?'rf-row-danger':''}>
+        const situacao = situacaoEfetiva(r);
+        return <tr key={r.id} className={r.acordo_realizado || situacao==='Acordo realizado'?'rf-row-done':statusNegado(situacao)?'rf-row-denied':statusAchou(situacao)?'rf-row-found':p.tipo==='alerta'?'rf-row-alert':p.tipo==='vencido'?'rf-row-danger':''}>
           <td><strong>{r.associado}</strong><small>{r.veiculo || 'Veículo não informado'}</small>{r.status_detalhe&&<small className="rf-detail">{r.status_detalhe}</small>}{r.observacao_complementar&&<small className="rf-detail">{r.observacao_complementar}</small>}</td>
           <td>{r.placa || '—'}</td><td>{moeda(r.valor)}</td><td>{fmtDate(r.data_indenizacao)}</td><td>{fmtDate(p.alertaEm)}</td>
           <td><span className={'rf-pill '+p.tipo}>{p.texto}</span></td>
-          <td><span className={'rf-status '+(r.acordo_realizado || r.status==='Acordo realizado'?'done':statusNegado(r.status)?'denied':statusAchou(r.status)?'found':'')}>{r.acordo_realizado || r.status==='Acordo realizado'?'Acordo realizado':statusAchou(r.status)?'Achou veículo':r.status}</span></td>
-          <td><div className="rf-actions">{!(r.acordo_realizado || r.status==='Acordo realizado') && <button className="rf-mark-done" onClick={()=>marcarAcordo(r)}>Marcar acordo</button>}<button onClick={()=>editar(r)}>Editar registro</button><button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
+          <td><span className={'rf-status '+(r.acordo_realizado || situacao==='Acordo realizado'?'done':statusNegado(situacao)?'denied':statusAchou(situacao)?'found':'')}>{r.acordo_realizado || situacao==='Acordo realizado'?'Acordo realizado':statusAchou(situacao)?'Achou veículo':situacao}</span></td>
+          <td><div className="rf-actions">{!statusFinalizado(r) && <button className="rf-mark-done" onClick={()=>marcarAcordo(r)}>Marcar acordo</button>}<button onClick={()=>editar(r)}>Editar registro</button><button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
         </tr>;
       })}</tbody></table></div>}
     </section>
