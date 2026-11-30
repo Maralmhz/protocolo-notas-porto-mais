@@ -65,6 +65,8 @@ export default function RouboFurtoPage() {
   const [historico,setHistorico] = useState(null);
   const [historicoLoading,setHistoricoLoading] = useState(false);
   const [mostrarForm,setMostrarForm] = useState(false);
+  const [,setRelogio] = useState(0);
+  useEffect(()=>{ const timer=setInterval(()=>setRelogio(v=>v+1),60000); return ()=>clearInterval(timer); },[]);
 
   useEffect(()=>{ carregar(); },[]);
   async function carregar() {
@@ -132,6 +134,7 @@ export default function RouboFurtoPage() {
   const ativos=lista.filter(r=>!r.acordo_realizado && !['Acordo realizado','Encerrado','Negado'].includes(r.status));
   const alertas=ativos.filter(r=>prazoInfo(r).tipo==='alerta').length;
   const vencidos=ativos.filter(r=>prazoInfo(r).tipo==='vencido').length;
+  const processosComAlerta=ativos.filter(r=>['alerta','vencido'].includes(prazoInfo(r).tipo)).sort((a,b)=>dateUTC(a.data_indenizacao)-dateUTC(b.data_indenizacao));
   const encontrados=lista.filter(r=>r.status==='Veículo localizado').length;
   const negados=lista.filter(r=>r.status==='Negado').length;
 
@@ -158,6 +161,11 @@ export default function RouboFurtoPage() {
     </section>
 
     {erro && <div className="rf-error">{erro}</div>}
+
+    {processosComAlerta.length>0 && <section className="rf-alert-center">
+      <div className="rf-alert-center-head"><div><strong>Alertas de prazo</strong><span>Atualização automática enquanto esta tela estiver aberta.</span></div><b>{processosComAlerta.length} pendência(s)</b></div>
+      <div className="rf-alert-list">{processosComAlerta.map(r=>{const p=prazoInfo(r);return <div key={r.id} className={'rf-alert-item '+(p.tipo==='vencido'?'overdue':'upcoming')}><div><strong>{r.associado}</strong><small>{r.veiculo||'Veículo não informado'} · {r.placa||'Sem placa'}</small></div><div className="rf-alert-date"><b>{p.tipo==='vencido'?'PRAZO VENCIDO':'LIGAR / NEGOCIAR'}</b><span>Data de indenização: {fmtDate(r.data_indenizacao)}</span><small>{p.tipo==='vencido'?Math.abs(p.restante)+' dia(s) de atraso':'Faltam '+p.restante+' dia(s) · alerta desde '+fmtDate(p.alertaEm)}</small></div></div>})}</div>
+    </section>}
 
     <section className="rf-kpis">
       <div><span>Total de processos</span><b>{lista.length}</b></div>
@@ -206,7 +214,7 @@ export default function RouboFurtoPage() {
         <th>Associado / veículo</th><th>Placa</th><th>Valor</th><th>Data de indenização</th><th>Ligar até (30 dias antes)</th><th>Prazo</th><th>Situação</th><th>Ações</th>
       </tr></thead><tbody>{filtrados.map(r=>{
         const p=prazoInfo(r);
-        return <tr key={r.id} className={r.acordo_realizado || r.status==='Acordo realizado'?'rf-row-done':p.tipo==='alerta'?'rf-row-alert':p.tipo==='vencido'?'rf-row-danger':r.status==='Veículo localizado'?'rf-row-found':r.status==='Negado'?'rf-row-denied':''}>
+        return <tr key={r.id} className={r.acordo_realizado || r.status==='Acordo realizado'?'rf-row-done':r.status==='Negado'?'rf-row-denied':r.status==='Veículo localizado'?'rf-row-found':p.tipo==='alerta'?'rf-row-alert':p.tipo==='vencido'?'rf-row-danger':''}>
           <td><strong>{r.associado}</strong><small>{r.veiculo || 'Veículo não informado'}</small>{r.status_detalhe&&<small className="rf-detail">{r.status_detalhe}</small>}{r.observacao_complementar&&<small className="rf-detail">{r.observacao_complementar}</small>}</td>
           <td>{r.placa || '—'}</td><td>{moeda(r.valor)}</td><td>{fmtDate(r.data_indenizacao)}</td><td>{fmtDate(p.alertaEm)}</td>
           <td><span className={'rf-pill '+p.tipo}>{p.texto}</span></td>
