@@ -123,6 +123,18 @@ export default function RouboFurtoPage() {
     } catch(e) { setErro(e.message || 'Erro ao salvar.'); }
     finally { setSalvando(false); }
   }
+  async function marcarSituacao(row, status) {
+    const rotulo = status === 'Negado' ? 'NEGADO' : 'VEÍCULO ENCONTRADO';
+    if (!window.confirm('Confirmar que o processo de '+row.associado+' será marcado como '+rotulo+'?')) return;
+    setSalvando(true); setErro('');
+    try {
+      const res = await fetch('/api/roubofurto',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...row,id:row.id,status,acordo_realizado:false,acordo_em:''})});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Não foi possível atualizar a situação.');
+      await carregar();
+    } catch(e) { setErro(e.message || 'Erro ao atualizar a situação.'); }
+    finally { setSalvando(false); }
+  }
   async function marcarAcordo(row) {
     if (!window.confirm('Confirmar que o acordo de '+row.associado+' foi realizado?')) return;
     setSalvando(true); setErro('');
@@ -242,7 +254,7 @@ export default function RouboFurtoPage() {
           <td>{r.placa || '—'}</td><td>{moeda(r.valor)}</td><td>{fmtDate(r.data_indenizacao)}</td><td>{fmtDate(p.alertaEm)}</td>
           <td><span className={'rf-pill '+p.tipo}>{p.texto}</span></td>
           <td><span className={'rf-status '+(r.acordo_realizado || situacao==='Acordo realizado'?'done':statusNegado(situacao)?'denied':statusAchou(situacao)?'found':'')}>{r.acordo_realizado || situacao==='Acordo realizado'?'Acordo realizado':statusAchou(situacao)?'Achou veículo':situacao}</span></td>
-          <td><div className="rf-actions">{!statusFinalizado(r) && <button className="rf-mark-done" onClick={()=>marcarAcordo(r)}>Marcar acordo</button>}<button onClick={()=>editar(r)}>Editar registro</button><button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
+          <td><div className="rf-actions"><button onClick={()=>editar(r)}>Editar</button>{!statusAchou(situacao) && <button onClick={()=>marcarSituacao(r,'Achou veículo')}>Marcar encontrado</button>}{!statusNegado(situacao) && <button onClick={()=>marcarSituacao(r,'Negado')}>Marcar negado</button>}{!statusFinalizado(r) && <button className="rf-mark-done" onClick={()=>marcarAcordo(r)}>Marcar acordo</button>}<button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
         </tr>;
       })}</tbody></table></div>}
     </section>
