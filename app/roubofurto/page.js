@@ -1,0 +1,208 @@
+'use client';
+import { useEffect, useMemo, useState } from 'react';
+import AuthGate from '../components/AuthGate';
+import MenuPrincipal from '../components/MenuPrincipal';
+
+const vazio = {
+  data_lancamento:'', associado:'', veiculo:'', placa:'', valor:'', data_indenizacao:'',
+  financiamento:'', valor_a_pagar:'', observacoes:'', provisao_status:'',
+  financeiro_lancado_em:'', status_detalhe:'', observacao_complementar:'',
+  status:'Em acompanhamento', acordo_realizado:false, acordo_em:''
+};
+const situacoes = ['Em acompanhamento','Veículo localizado','Negado','Acordo realizado','Encerrado'];
+
+function isoDate(value) {
+  if (!value) return '';
+  return String(value).slice(0,10);
+}
+function fmtDate(value) {
+  const s = isoDate(value);
+  if (!s) return '—';
+  const [y,m,d] = s.split('-');
+  return d + '/' + m + '/' + y;
+}
+function dateUTC(value) {
+  if (!value) return null;
+  const [y,m,d] = isoDate(value).split('-').map(Number);
+  return Date.UTC(y,m-1,d);
+}
+function addDays(value, days) {
+  const ms = dateUTC(value);
+  return ms === null ? null : new Date(ms + days*86400000).toISOString().slice(0,10);
+}
+function prazoInfo(row) {
+  if (!row.data_indenizacao) return { tipo:'sem_data', texto:'Data pendente', restante:null, alertaEm:null, limite:null };
+  const hoje = new Date();
+  const hojeUTC = Date.UTC(hoje.getFullYear(),hoje.getMonth(),hoje.getDate());
+  const diasDesde = Math.floor((hojeUTC - dateUTC(row.data_indenizacao))/86400000);
+  const restante = 90 - diasDesde;
+  const alertaEm = addDays(row.data_indenizacao,60);
+  const limite = addDays(row.data_indenizacao,90);
+  if (row.acordo_realizado || row.status === 'Acordo realizado' || row.status === 'Encerrado' || row.status === 'Negado') {
+    return { tipo:'concluido', texto:row.status === 'Negado' ? 'Negado' : (row.acordo_realizado || row.status === 'Acordo realizado' ? 'Acordo realizado' : 'Encerrado'), restante, alertaEm, limite };
+  }
+  if (restante < 0) return { tipo:'vencido', texto:'Prazo de 90 dias vencido', restante, alertaEm, limite };
+  if (restante <= 30) return { tipo:'alerta', texto:restante === 0 ? 'Prazo final hoje' : 'Preparar acordo · ' + restante + ' dias', restante, alertaEm, limite };
+  return { tipo:'regular', texto:'Dentro do prazo · ' + restante + ' dias', restante, alertaEm, limite };
+}
+function moeda(v) {
+  if (v === null || v === undefined || v === '') return '—';
+  return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+function Btn({children,onClick,kind='secondary',type='button'}) {
+  return <button type={type} onClick={onClick} className={'rf-btn '+kind}>{children}</button>;
+}
+
+export default function RouboFurtoPage() {
+  const [lista,setLista] = useState([]);
+  const [form,setForm] = useState(vazio);
+  const [editId,setEditId] = useState(null);
+  const [busca,setBusca] = useState('');
+  const [filtroStatus,setFiltroStatus] = useState('Todos');
+  const [filtroPrazo,setFiltroPrazo] = useState('Todos');
+  const [carregando,setCarregando] = useState(true);
+  const [salvando,setSalvando] = useState(false);
+  const [erro,setErro] = useState('');
+  const [historico,setHistorico] = useState(null);
+  const [historicoLoading,setHistoricoLoading] = useState(false);
+  const [mostrarForm,setMostrarForm] = useState(false);
+
+  useEffect(()=>{ carregar(); },[]);
+  async function carregar() {
+    setCarregando(true);
+    try {
+      const res = await fetch('/api/roubofurto',{cache:'no-store'});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Falha ao carregar.');
+      setLista(Array.isArray(data) ? data : []);
+      setErro('');
+    } catch(e) { setErro(e.message || 'Não foi possível carregar os processos.'); }
+    finally { setCarregando(false); }
+  }
+  function campo(nome,valor) { setForm(f=>({...f,[nome]:valor})); }
+  function novo() { setEditId(null); setForm(vazio); setMostrarForm(true); window.scrollTo({top:0,behavior:'smooth'}); }
+  function editar(row) {
+    setEditId(row.id);
+    const next={...vazio};
+    Object.keys(vazio).forEach(k=>{
+      if (k === 'data_lancamento' || k === 'data_indenizacao' || k === 'financeiro_lancado_em' || k === 'acordo_em') next[k]=isoDate(row[k]);
+      else next[k]=row[k] ?? vazio[k];
+    });
+    setForm(next); setMostrarForm(true); window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function cancelar() { setEditId(null); setForm(vazio); setMostrarForm(false); }
+  async function salvar(e) {
+    e.preventDefault(); setSalvando(true); setErro('');
+    try {
+      const res=await fetch('/api/roubofurto',{method:editId?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,id:editId})});
+      const data=await res.json();
+      if (!res.ok) throw new Error(data.error || 'Não foi possível salvar.');
+      cancelar(); await carregar();
+    } catch(e) { setErro(e.message || 'Erro ao salvar.'); }
+    finally { setSalvando(false); }
+  }
+  async function excluir(row) {
+    if (!window.confirm('Excluir definitivamente o processo de '+row.associado+'?')) return;
+    const res=await fetch('/api/roubofurto?id='+row.id,{method:'DELETE'});
+    if (!res.ok) { setErro('Não foi possível excluir o processo.'); return; }
+    await carregar();
+  }
+  async function verHistorico(row) {
+    setHistoricoLoading(true); setHistorico({row,items:[]});
+    try {
+      const res=await fetch('/api/roubofurto?historico_id='+row.id,{cache:'no-store'});
+      const data=await res.json();
+      setHistorico({row,items:Array.isArray(data)?data:[]});
+    } catch(e) { setHistorico({row,items:[]}); }
+    finally { setHistoricoLoading(false); }
+  }
+
+  const ativos=lista.filter(r=>!r.acordo_realizado && !['Acordo realizado','Encerrado','Negado'].includes(r.status));
+  const alertas=ativos.filter(r=>prazoInfo(r).tipo==='alerta').length;
+  const vencidos=ativos.filter(r=>prazoInfo(r).tipo==='vencido').length;
+  const encontrados=lista.filter(r=>r.status==='Veículo localizado').length;
+  const negados=lista.filter(r=>r.status==='Negado').length;
+
+  const filtrados=useMemo(()=>lista.filter(r=>{
+    const q=busca.trim().toLowerCase();
+    const matchBusca=!q || [r.associado,r.placa,r.veiculo,r.status_detalhe,r.observacao_complementar].some(v=>String(v||'').toLowerCase().includes(q));
+    const matchStatus=filtroStatus==='Todos'||r.status===filtroStatus;
+    const prazo=prazoInfo(r).tipo;
+    const matchPrazo=filtroPrazo==='Todos'||(filtroPrazo==='Alerta de acordo'&&prazo==='alerta')||(filtroPrazo==='Prazo vencido'&&prazo==='vencido')||(filtroPrazo==='Sem data'&&prazo==='sem_data')||(filtroPrazo==='Dentro do prazo'&&prazo==='regular')||(filtroPrazo==='Acordo/encerrados'&&prazo==='concluido');
+    return matchBusca&&matchStatus&&matchPrazo;
+  }),[lista,busca,filtroStatus,filtroPrazo]);
+
+  const input=(label,name,type='text',placeholder='')=><label className="rf-field">{label}<input type={type} value={form[name] ?? ''} placeholder={placeholder} onChange={e=>campo(name,e.target.value)}/></label>;
+
+  return <AuthGate><div><MenuPrincipal/><main className="rf-page">
+    <div className="rf-head">
+      <div><div className="rf-eyebrow">CONTROLE OPERACIONAL</div><h1>Roubo e furto</h1><p>Ocorrências, localização de veículos e controle do prazo para acordo.</p></div>
+      <Btn kind="primary" onClick={novo}>+ Novo processo</Btn>
+    </div>
+
+    <section className="rf-rule">
+      <div className="rf-rule-icon">!</div>
+      <div><strong>Regra automática de prazo</strong><span>Data de indenização + 60 dias: alerta para preparar o acordo. Data de indenização + 90 dias: prazo final.</span></div>
+    </section>
+
+    {erro && <div className="rf-error">{erro}</div>}
+
+    <section className="rf-kpis">
+      <div><span>Total de processos</span><b>{lista.length}</b></div>
+      <div className={alertas?'rf-kpi-alert':''}><span>Preparar acordo</span><b>{alertas}</b><small>Dentro dos últimos 30 dias do prazo</small></div>
+      <div className={vencidos?'rf-kpi-danger':''}><span>Prazo vencido</span><b>{vencidos}</b><small>Mais de 90 dias da indenização</small></div>
+      <div><span>Veículos localizados</span><b>{encontrados}</b></div>
+      <div><span>Negados</span><b>{negados}</b></div>
+    </section>
+
+    {mostrarForm && <section className="rf-form-card">
+      <div className="rf-form-title"><div><h2>{editId?'Editar processo':'Cadastrar ocorrência'}</h2><p>Preencha os dados e mantenha a situação atualizada.</p></div><button className="rf-close" onClick={cancelar}>×</button></div>
+      <form onSubmit={salvar}>
+        <div className="rf-form-grid">
+          {input('Associado / terceiro *','associado','text','Nome completo')}
+          {input('Veículo','veiculo','text','Modelo')}
+          {input('Placa','placa','text','ABC1D23')}
+          {input('Valor indenizado','valor','number','0,00')}
+          {input('Data de lançamento','data_lancamento','date')}
+          {input('Data de indenização *','data_indenizacao','date')}
+          {input('Financiamento','financiamento')}
+          {input('Valor a ser pago / observação financeira','valor_a_pagar')}
+          {input('Provisão','provisao_status')}
+          {input('Lançado no financeiro em','financeiro_lancado_em','date')}
+          <label className="rf-field">Situação<select value={form.status} onChange={e=>campo('status',e.target.value)}>{situacoes.map(s=><option key={s}>{s}</option>)}</select></label>
+          {input('Detalhe da situação','status_detalhe')}
+          {input('Data do acordo','acordo_em','date')}
+          <label className="rf-check"><input type="checkbox" checked={Boolean(form.acordo_realizado)} onChange={e=>campo('acordo_realizado',e.target.checked)}/> Acordo já realizado</label>
+          <label className="rf-field rf-wide">Observações<textarea rows="2" value={form.observacoes || ''} onChange={e=>campo('observacoes',e.target.value)}/></label>
+          <label className="rf-field rf-wide">Pendências / observações complementares<textarea rows="2" value={form.observacao_complementar || ''} onChange={e=>campo('observacao_complementar',e.target.value)}/></label>
+        </div>
+        <div className="rf-form-actions"><Btn type="submit" kind="primary">{salvando?'Salvando...':editId?'Salvar alterações':'Cadastrar processo'}</Btn><Btn onClick={cancelar}>Cancelar</Btn></div>
+      </form>
+    </section>}
+
+    <section className="rf-list-card">
+      <div className="rf-list-head"><div><h2>Processos cadastrados</h2><p>{filtrados.length} resultado(s)</p></div><Btn onClick={carregar}>Atualizar</Btn></div>
+      <div className="rf-filters">
+        <input aria-label="Buscar" placeholder="Buscar associado, placa, veículo ou observação..." value={busca} onChange={e=>setBusca(e.target.value)}/>
+        <select aria-label="Filtrar situação" value={filtroStatus} onChange={e=>setFiltroStatus(e.target.value)}><option>Todos</option>{situacoes.map(s=><option key={s}>{s}</option>)}</select>
+        <select aria-label="Filtrar prazo" value={filtroPrazo} onChange={e=>setFiltroPrazo(e.target.value)}>
+          {['Todos','Alerta de acordo','Prazo vencido','Dentro do prazo','Sem data','Acordo/encerrados'].map(s=><option key={s}>{s}</option>)}
+        </select>
+      </div>
+      {carregando?<p className="rf-empty">Carregando processos...</p>:filtrados.length===0?<p className="rf-empty">Nenhum processo encontrado com esses filtros.</p>:
+      <div className="rf-table-wrap"><table className="rf-table"><thead><tr>
+        <th>Associado / veículo</th><th>Placa</th><th>Valor</th><th>Indenização</th><th>Alerta (60 dias)</th><th>Limite (90 dias)</th><th>Prazo</th><th>Situação</th><th>Ações</th>
+      </tr></thead><tbody>{filtrados.map(r=>{
+        const p=prazoInfo(r);
+        return <tr key={r.id} className={p.tipo==='alerta'?'rf-row-alert':p.tipo==='vencido'?'rf-row-danger':r.status==='Veículo localizado'?'rf-row-found':r.status==='Negado'?'rf-row-denied':''}>
+          <td><strong>{r.associado}</strong><small>{r.veiculo || 'Veículo não informado'}</small>{r.status_detalhe&&<small className="rf-detail">{r.status_detalhe}</small>}{r.observacao_complementar&&<small className="rf-detail">{r.observacao_complementar}</small>}</td>
+          <td>{r.placa || '—'}</td><td>{moeda(r.valor)}</td><td>{fmtDate(r.data_indenizacao)}</td><td>{fmtDate(p.alertaEm)}</td><td>{fmtDate(p.limite)}</td>
+          <td><span className={'rf-pill '+p.tipo}>{p.texto}</span></td>
+          <td><span className={'rf-status '+(r.status==='Negado'?'denied':r.status==='Veículo localizado'?'found':r.status==='Acordo realizado'?'done':'')}>{r.status}</span></td>
+          <td><div className="rf-actions"><button onClick={()=>editar(r)}>Editar</button><button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
+        </tr>;
+      })}</tbody></table></div>}
+    </section>
+    {historico && <div className="rf-modal-back" onClick={()=>setHistorico(null)}><section className="rf-history" onClick={e=>e.stopPropagation()}><div className="rf-form-title"><div><h2>Histórico do processo</h2><p>{historico.row.associado} · {historico.row.placa || 'Sem placa'}</p></div><button className="rf-close" onClick={()=>setHistorico(null)}>×</button></div>{historicoLoading?<p>Carregando histórico...</p>:historico.items.length===0?<p>Nenhuma movimentação registrada.</p>:historico.items.map(h=><div className="rf-history-item" key={h.id}><b>{h.acao}</b><span>{h.descricao}</span><small>{new Date(h.criado_em).toLocaleString('pt-BR')}</small></div>)}</section></div>}
+  </main></div></AuthGate>;
+}
