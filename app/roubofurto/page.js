@@ -100,6 +100,19 @@ export default function RouboFurtoPage() {
     } catch(e) { setErro(e.message || 'Erro ao salvar.'); }
     finally { setSalvando(false); }
   }
+  async function marcarAcordo(row) {
+    if (!window.confirm('Confirmar que o acordo de '+row.associado+' foi realizado?')) return;
+    setSalvando(true); setErro('');
+    try {
+      const hoje = new Date();
+      const dataHoje = [hoje.getFullYear(),String(hoje.getMonth()+1).padStart(2,'0'),String(hoje.getDate()).padStart(2,'0')].join('-');
+      const res = await fetch('/api/roubofurto',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...row,id:row.id,acordo_realizado:true,status:'Acordo realizado',acordo_em:row.acordo_em || dataHoje})});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Não foi possível marcar o acordo.');
+      await carregar();
+    } catch(e) { setErro(e.message || 'Erro ao marcar acordo.'); }
+    finally { setSalvando(false); }
+  }
   async function excluir(row) {
     if (!window.confirm('Excluir definitivamente o processo de '+row.associado+'?')) return;
     const res=await fetch('/api/roubofurto?id='+row.id,{method:'DELETE'});
@@ -141,7 +154,7 @@ export default function RouboFurtoPage() {
 
     <section className="rf-rule">
       <div className="rf-rule-icon">!</div>
-      <div><strong>Regra automática de prazo</strong><span>A equipe deve entrar em contato até 30 dias antes da data registrada (marco dos 90 dias). O alerta permanece ativo até essa data.</span></div>
+      <div><strong>Regra automática de prazo</strong><span>A equipe deve entrar em contato até 30 dias antes da data de indenização. O alerta permanece ativo até essa data.</span></div>
     </section>
 
     {erro && <div className="rf-error">{erro}</div>}
@@ -163,7 +176,7 @@ export default function RouboFurtoPage() {
           {input('Placa','placa','text','ABC1D23')}
           {input('Valor indenizado','valor','number','0,00')}
           {input('Data de lançamento','data_lancamento','date')}
-          {input('Data de indenização / marco dos 90 dias *','data_indenizacao','date')}
+          {input('Data de indenização *','data_indenizacao','date')}
           {input('Financiamento','financiamento')}
           {input('Valor a ser pago / observação financeira','valor_a_pagar')}
           {input('Provisão','provisao_status')}
@@ -171,7 +184,7 @@ export default function RouboFurtoPage() {
           <label className="rf-field">Situação<select value={form.status} onChange={e=>campo('status',e.target.value)}>{situacoes.map(s=><option key={s}>{s}</option>)}</select></label>
           {input('Detalhe da situação','status_detalhe')}
           {input('Data do acordo','acordo_em','date')}
-          <label className="rf-check"><input type="checkbox" checked={Boolean(form.acordo_realizado)} onChange={e=>campo('acordo_realizado',e.target.checked)}/> Acordo já realizado</label>
+          <label className="rf-check"><input type="checkbox" checked={Boolean(form.acordo_realizado)} onChange={e=>campo('acordo_realizado',e.target.checked)}/> Acordo realizado</label>
           <label className="rf-field rf-wide">Observações<textarea rows="2" value={form.observacoes || ''} onChange={e=>campo('observacoes',e.target.value)}/></label>
           <label className="rf-field rf-wide">Pendências / observações complementares<textarea rows="2" value={form.observacao_complementar || ''} onChange={e=>campo('observacao_complementar',e.target.value)}/></label>
         </div>
@@ -190,15 +203,15 @@ export default function RouboFurtoPage() {
       </div>
       {carregando?<p className="rf-empty">Carregando processos...</p>:filtrados.length===0?<p className="rf-empty">Nenhum processo encontrado com esses filtros.</p>:
       <div className="rf-table-wrap"><table className="rf-table"><thead><tr>
-        <th>Associado / veículo</th><th>Placa</th><th>Valor</th><th>Indenização</th><th>Ligar até (30 dias antes)</th><th>Marco dos 90 dias</th><th>Prazo</th><th>Situação</th><th>Ações</th>
+        <th>Associado / veículo</th><th>Placa</th><th>Valor</th><th>Data de indenização</th><th>Ligar até (30 dias antes)</th><th>Prazo</th><th>Situação</th><th>Ações</th>
       </tr></thead><tbody>{filtrados.map(r=>{
         const p=prazoInfo(r);
         return <tr key={r.id} className={r.acordo_realizado || r.status==='Acordo realizado'?'rf-row-done':p.tipo==='alerta'?'rf-row-alert':p.tipo==='vencido'?'rf-row-danger':r.status==='Veículo localizado'?'rf-row-found':r.status==='Negado'?'rf-row-denied':''}>
           <td><strong>{r.associado}</strong><small>{r.veiculo || 'Veículo não informado'}</small>{r.status_detalhe&&<small className="rf-detail">{r.status_detalhe}</small>}{r.observacao_complementar&&<small className="rf-detail">{r.observacao_complementar}</small>}</td>
-          <td>{r.placa || '—'}</td><td>{moeda(r.valor)}</td><td>{fmtDate(r.data_indenizacao)}</td><td>{fmtDate(p.alertaEm)}</td><td>{fmtDate(p.limite)}</td>
+          <td>{r.placa || '—'}</td><td>{moeda(r.valor)}</td><td>{fmtDate(r.data_indenizacao)}</td><td>{fmtDate(p.alertaEm)}</td>
           <td><span className={'rf-pill '+p.tipo}>{p.texto}</span></td>
           <td><span className={'rf-status '+(r.acordo_realizado || r.status==='Acordo realizado'?'done':r.status==='Negado'?'denied':r.status==='Veículo localizado'?'found':'')}>{r.acordo_realizado || r.status==='Acordo realizado'?'Acordo realizado':r.status}</span></td>
-          <td><div className="rf-actions"><button onClick={()=>editar(r)}>Editar</button><button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
+          <td><div className="rf-actions">{!(r.acordo_realizado || r.status==='Acordo realizado') && <button className="rf-mark-done" onClick={()=>marcarAcordo(r)}>Marcar acordo</button>}<button onClick={()=>editar(r)}>Editar registro</button><button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
         </tr>;
       })}</tbody></table></div>}
     </section>
