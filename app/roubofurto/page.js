@@ -34,10 +34,9 @@ function prazoInfo(row) {
   if (!row.data_indenizacao) return { tipo:'sem_data', texto:'Data pendente', restante:null, alertaEm:null, limite:null };
   const hoje = new Date();
   const hojeUTC = Date.UTC(hoje.getFullYear(),hoje.getMonth(),hoje.getDate());
-  const diasDesde = Math.floor((hojeUTC - dateUTC(row.data_indenizacao))/86400000);
-  const restante = 90 - diasDesde;
-  const alertaEm = addDays(row.data_indenizacao,60);
-  const limite = addDays(row.data_indenizacao,90);
+  const restante = Math.ceil((dateUTC(row.data_indenizacao) - hojeUTC)/86400000);
+  const alertaEm = addDays(row.data_indenizacao,-30);
+  const limite = isoDate(row.data_indenizacao);
   if (row.acordo_realizado || row.status === 'Acordo realizado' || row.status === 'Encerrado' || row.status === 'Negado') {
     return { tipo:'concluido', texto:row.status === 'Negado' ? 'Negado' : (row.acordo_realizado || row.status === 'Acordo realizado' ? 'Acordo realizado' : 'Encerrado'), restante, alertaEm, limite };
   }
@@ -142,7 +141,7 @@ export default function RouboFurtoPage() {
 
     <section className="rf-rule">
       <div className="rf-rule-icon">!</div>
-      <div><strong>Regra automática de prazo</strong><span>Data de indenização + 60 dias: alerta para preparar o acordo. Data de indenização + 90 dias: prazo final.</span></div>
+      <div><strong>Regra automática de prazo</strong><span>A equipe deve entrar em contato até 30 dias antes da data registrada (marco dos 90 dias). O alerta permanece ativo até essa data.</span></div>
     </section>
 
     {erro && <div className="rf-error">{erro}</div>}
@@ -150,7 +149,7 @@ export default function RouboFurtoPage() {
     <section className="rf-kpis">
       <div><span>Total de processos</span><b>{lista.length}</b></div>
       <div className={alertas?'rf-kpi-alert':''}><span>Preparar acordo</span><b>{alertas}</b><small>Dentro dos últimos 30 dias do prazo</small></div>
-      <div className={vencidos?'rf-kpi-danger':''}><span>Prazo vencido</span><b>{vencidos}</b><small>Mais de 90 dias da indenização</small></div>
+      <div className={vencidos?'rf-kpi-danger':''}><span>Prazo vencido</span><b>{vencidos}</b><small>Data-limite já ultrapassada</small></div>
       <div><span>Veículos localizados</span><b>{encontrados}</b></div>
       <div><span>Negados</span><b>{negados}</b></div>
     </section>
@@ -164,7 +163,7 @@ export default function RouboFurtoPage() {
           {input('Placa','placa','text','ABC1D23')}
           {input('Valor indenizado','valor','number','0,00')}
           {input('Data de lançamento','data_lancamento','date')}
-          {input('Data de indenização *','data_indenizacao','date')}
+          {input('Data de indenização / marco dos 90 dias *','data_indenizacao','date')}
           {input('Financiamento','financiamento')}
           {input('Valor a ser pago / observação financeira','valor_a_pagar')}
           {input('Provisão','provisao_status')}
@@ -191,7 +190,7 @@ export default function RouboFurtoPage() {
       </div>
       {carregando?<p className="rf-empty">Carregando processos...</p>:filtrados.length===0?<p className="rf-empty">Nenhum processo encontrado com esses filtros.</p>:
       <div className="rf-table-wrap"><table className="rf-table"><thead><tr>
-        <th>Associado / veículo</th><th>Placa</th><th>Valor</th><th>Indenização</th><th>Alerta (60 dias)</th><th>Limite (90 dias)</th><th>Prazo</th><th>Situação</th><th>Ações</th>
+        <th>Associado / veículo</th><th>Placa</th><th>Valor</th><th>Indenização</th><th>Ligar até (30 dias antes)</th><th>Marco dos 90 dias</th><th>Prazo</th><th>Situação</th><th>Ações</th>
       </tr></thead><tbody>{filtrados.map(r=>{
         const p=prazoInfo(r);
         return <tr key={r.id} className={p.tipo==='alerta'?'rf-row-alert':p.tipo==='vencido'?'rf-row-danger':r.status==='Veículo localizado'?'rf-row-found':r.status==='Negado'?'rf-row-denied':''}>
