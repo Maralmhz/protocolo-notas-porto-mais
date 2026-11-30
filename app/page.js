@@ -9,7 +9,7 @@ const modulos = [
   { nome: 'Notas fiscais', desc: 'Lançamento, conferência e confirmação de recebimento.', href: '/notasfiscais', icon: '▤', tag: 'Documentos', active: true },
   { nome: 'Ordens de compra', desc: 'Solicitações, peças, serviços e aprovações.', href: '/ordensdecompra', icon: '▧', tag: 'Suprimentos', active: true },
   { nome: 'Salvados', desc: 'Veículos vendidos, valores e recuperação financeira.', href: '/salvados', icon: '◆', tag: 'Patrimônio', active: true },
-  { nome: 'Roubo e furto', desc: 'Controle de ocorrências, documentos e prazos.', icon: '⌕', tag: 'Em implantação', active: false },
+  { nome: 'Roubo e furto', desc: 'Controle de ocorrências, localização de veículos e prazos de acordo.', href: '/roubofurto', icon: '⌕', tag: 'Operação', active: true },
   { nome: 'Autorizações de reparo', desc: 'Preenchimento e impressão de autorizações em PDF.', href: '/autorizacoesreparo', icon: '▣', tag: 'Documentos', active: true },
   { nome: 'Documentos internos', desc: 'Modelos, declarações e arquivos do setor.', icon: '▱', tag: 'Em implantação', active: false },
   { nome: 'Indicadores', desc: 'Produtividade, prazos, volume de trabalho e resultados.', icon: '◷', tag: 'Dashboard', active: false },
