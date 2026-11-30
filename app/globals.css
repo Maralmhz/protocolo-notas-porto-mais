@@ -337,3 +337,49 @@ label{display:block;font-weight:700;font-size:12px;color:#42556e}input,textarea,
 .delete-row-button,.delete-order-button{background:#fff!important;border:1px solid #e3b7b7!important;color:#a12d35!important}
 .delete-order-button{border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
 .delete-row-button:hover,.delete-order-button:hover{background:#fff3f3!important;border-color:#c75a60!important}
+
+
+/* Módulo Roubo e Furto */
+.rf-page{width:min(100% - 40px,1440px);margin:0 auto;padding:28px 0 50px;color:#1b2d45}
+.rf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.rf-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#d13b4b;margin-bottom:7px}
+.rf-head h1{margin:0;color:#102f53;font-size:clamp(27px,3vw,36px)}
+.rf-head p,.rf-form-title p,.rf-list-head p{color:#748399;font-size:13px;margin:7px 0 0}
+.rf-btn{border:1px solid #d5dfeb;background:#fff;color:#294967;padding:10px 15px;border-radius:9px;font-weight:700;cursor:pointer}
+.rf-btn.primary{background:#123b63;color:#fff;border-color:#123b63}
+.rf-rule{display:flex;align-items:center;gap:13px;padding:15px 17px;background:#edf5ff;border:1px solid #cfe0f3;border-radius:12px;margin:0 0 18px}
+.rf-rule-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#174b7d;color:#fff;font-weight:900;flex-shrink:0}
+.rf-rule strong,.rf-rule span{display:block}.rf-rule strong{font-size:13px;color:#173d63}.rf-rule span{font-size:12px;color:#526d89;margin-top:3px}
+.rf-error{background:#fff0f0;border:1px solid #f2c4c4;color:#a32929;border-radius:9px;padding:11px 14px;margin-bottom:14px;font-size:13px}
+.rf-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.rf-kpis>div{min-width:0;background:#fff;border:1px solid #e1e8f0;border-radius:13px;padding:16px;box-shadow:0 5px 18px #142d4b0b}
+.rf-kpis span,.rf-kpis small{display:block;color:#748399;font-size:11px}.rf-kpis b{display:block;color:#123b63;font-size:27px;margin:5px 0}.rf-kpis small{font-size:10px}
+.rf-kpis .rf-kpi-alert{border-color:#f1d18b;background:#fffaf0}.rf-kpis .rf-kpi-alert b{color:#a56a00}
+.rf-kpis .rf-kpi-danger{border-color:#edc1c1;background:#fff5f5}.rf-kpis .rf-kpi-danger b{color:#b52c37}
+.rf-form-card,.rf-list-card{background:#fff;border:1px solid #e2e9f1;border-radius:15px;padding:20px;box-shadow:0 5px 20px #183b5d0a;margin-bottom:20px}
+.rf-form-title,.rf-list-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}
+.rf-form-title h2,.rf-list-head h2{margin:0;color:#173654;font-size:19px}
+.rf-close{border:0;background:#edf2f7;color:#49627e;border-radius:8px;width:34px;height:34px;font-size:22px;cursor:pointer}
+.rf-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.rf-field{display:block;min-width:0;font-size:11px;font-weight:700;color:#425a75}
+.rf-field input,.rf-field select,.rf-field textarea,.rf-filters input,.rf-filters select{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #d5dfeb;border-radius:8px;background:#fff;color:#263c55;font:13px Arial,sans-serif;min-height:40px}
+.rf-field textarea{resize:vertical}.rf-wide{grid-column:1/-1}
+.rf-check{display:flex;align-items:center;gap:8px;font-size:12px;color:#425a75;padding-top:19px}.rf-check input{width:17px;height:17px}
+.rf-form-actions{display:flex;gap:9px;margin-top:17px;flex-wrap:wrap}
+.rf-filters{display:grid;grid-template-columns:minmax(220px,1.8fr) repeat(2,minmax(170px,1fr));gap:10px;margin-bottom:15px}
+.rf-table-wrap{width:100%;overflow:auto;border:1px solid #e5ebf2;border-radius:11px}
+.rf-table{width:100%;min-width:1180px;border-collapse:separate;border-spacing:0;font-size:12px}
+.rf-table th{background:#102f53;color:#fff;padding:12px 10px;text-align:left;white-space:nowrap;font-size:11px}
+.rf-table td{padding:11px 10px;border-bottom:1px solid #edf1f6;vertical-align:top}
+.rf-table td:first-child{min-width:190px}.rf-table td strong,.rf-table td small{display:block}.rf-table td small{color:#718198;margin-top:4px;font-size:10px}.rf-table .rf-detail{color:#8a5b12}
+.rf-row-alert{background:#fffaf0}.rf-row-danger{background:#fff3f3}.rf-row-found{background:#fffdf0}.rf-row-denied{background:#fff4f4}
+.rf-pill,.rf-status{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:800;white-space:nowrap;background:#eef2f6;color:#51647b}
+.rf-pill.alert{background:#fff0c9;color:#895900}.rf-pill.vencido{background:#fce1e1;color:#a5232e}.rf-pill.regular{background:#e8f2fc;color:#285a86}.rf-pill.concluido{background:#e8f5ec;color:#287044}.rf-pill.sem_data{background:#f0edf6;color:#65547c}
+.rf-status.found{background:#fff0bf;color:#815800}.rf-status.denied{background:#f9dddd;color:#a5232e}.rf-status.done{background:#e2f2e7;color:#287044}
+.rf-actions{display:flex;gap:5px;flex-wrap:wrap;min-width:150px}.rf-actions button{border:1px solid #d5dfeb;background:#fff;color:#254c72;border-radius:6px;padding:6px 8px;font-size:10px;font-weight:700;cursor:pointer}.rf-actions button.danger{color:#b52c37;border-color:#edcaca}
+.rf-empty{padding:22px;text-align:center;color:#718198;font-size:13px}
+.rf-modal-back{position:fixed;inset:0;background:#06182dbb;z-index:500;display:grid;place-items:center;padding:18px}
+.rf-history{width:min(100%,560px);max-height:80vh;overflow:auto;background:#fff;border-radius:15px;padding:20px;box-shadow:0 15px 50px #0003}
+.rf-history-item{padding:12px 0;border-bottom:1px solid #edf1f6}.rf-history-item b,.rf-history-item span,.rf-history-item small{display:block}.rf-history-item b{font-size:12px;color:#173654}.rf-history-item span{font-size:12px;color:#53677f;margin:5px 0}.rf-history-item small{font-size:10px;color:#8492a5}
+@media(max-width:950px){.rf-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.rf-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.rf-page{width:calc(100% - 24px);padding:18px 0 32px}.rf-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rf-kpis>div{padding:12px}.rf-kpis b{font-size:23px}.rf-form-card,.rf-list-card{padding:14px}.rf-form-grid,.rf-filters{grid-template-columns:1fr}.rf-wide{grid-column:auto}.rf-check{padding-top:2px}}
