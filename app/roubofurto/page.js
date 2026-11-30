@@ -9,7 +9,7 @@ const vazio = {
   financeiro_lancado_em:'', status_detalhe:'', observacao_complementar:'',
   status:'Em acompanhamento', acordo_realizado:false, acordo_em:''
 };
-const situacoes = ['Em acompanhamento','Achou veículo','Negado','Acordo realizado','Evento finalizado'];
+const situacoes = ['Em acompanhamento','Veículo localizado','Negado','Acordo realizado'];
 const statusNormalizado = status => String(status || '').trim();
 const textoChave = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase();
 const situacaoEfetiva = row => {
@@ -57,7 +57,7 @@ function prazoInfo(row) {
       : statusNegado(situacao)
         ? 'Finalizado · negado'
         : statusAchou(situacao)
-          ? 'Finalizado · veículo localizado'
+          ? 'Veículo localizado · finalizado'
            : 'Evento finalizado';
     return { tipo:'concluido', texto, restante, alertaEm, limite };
   }
@@ -108,7 +108,7 @@ export default function RouboFurtoPage() {
     const next={...vazio};
     Object.keys(vazio).forEach(k=>{
       if (k === 'data_lancamento' || k === 'data_indenizacao' || k === 'financeiro_lancado_em' || k === 'acordo_em') next[k]=isoDate(row[k]);
-      else next[k]=k==='status' && statusAchou(row[k]) ? 'Achou veículo' : (row[k] ?? vazio[k]);
+      else next[k]=k==='status' && statusAchou(row[k]) ? 'Veículo localizado' : (row[k] ?? vazio[k]);
     });
     setForm(next); setMostrarForm(true); window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -124,7 +124,7 @@ export default function RouboFurtoPage() {
     finally { setSalvando(false); }
   }
   async function marcarSituacao(row, status) {
-    const rotulo = status === 'Negado' ? 'NEGADO' : 'VEÍCULO ENCONTRADO';
+    const rotulo = status === 'Negado' ? 'NEGADO' : 'VEÍCULO LOCALIZADO';
     if (!window.confirm('Confirmar que o processo de '+row.associado+' será marcado como '+rotulo+'?')) return;
     setSalvando(true); setErro('');
     try {
@@ -253,8 +253,8 @@ export default function RouboFurtoPage() {
           <td><strong>{r.associado}</strong><small>{r.veiculo || 'Veículo não informado'}</small>{r.status_detalhe&&<small className="rf-detail">{r.status_detalhe}</small>}{r.observacao_complementar&&<small className="rf-detail">{r.observacao_complementar}</small>}</td>
           <td>{r.placa || '—'}</td><td>{moeda(r.valor)}</td><td>{fmtDate(r.data_indenizacao)}</td><td>{fmtDate(p.alertaEm)}</td>
           <td><span className={'rf-pill '+p.tipo}>{p.texto}</span></td>
-          <td><span className={'rf-status '+(r.acordo_realizado || situacao==='Acordo realizado'?'done':statusNegado(situacao)?'denied':statusAchou(situacao)?'found':'')}>{r.acordo_realizado || situacao==='Acordo realizado'?'Acordo realizado':statusAchou(situacao)?'Achou veículo':situacao}</span></td>
-          <td><div className="rf-actions"><button onClick={()=>editar(r)}>Editar</button>{!statusAchou(situacao) && <button onClick={()=>marcarSituacao(r,'Achou veículo')}>Marcar encontrado</button>}{!statusNegado(situacao) && <button onClick={()=>marcarSituacao(r,'Negado')}>Marcar negado</button>}{!statusFinalizado(r) && <button className="rf-mark-done" onClick={()=>marcarAcordo(r)}>Marcar acordo</button>}<button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
+          <td><span className={'rf-status '+(r.acordo_realizado || situacao==='Acordo realizado'?'done':statusNegado(situacao)?'denied':statusAchou(situacao)?'found':'')}>{r.acordo_realizado || situacao==='Acordo realizado'?'Acordo realizado':statusAchou(situacao)?'Veículo localizado':situacao}</span></td>
+          <td><div className="rf-actions"><button onClick={()=>editar(r)}>Editar</button>{!statusAchou(situacao) && <button onClick={()=>marcarSituacao(r,'Veículo localizado')}>Marcar encontrado</button>}{!statusNegado(situacao) && <button onClick={()=>marcarSituacao(r,'Negado')}>Marcar negado</button>}{!statusFinalizado(r) && <button className="rf-mark-done" onClick={()=>marcarAcordo(r)}>Marcar acordo</button>}<button onClick={()=>verHistorico(r)}>Histórico</button><button className="danger" onClick={()=>excluir(r)}>Excluir</button></div></td>
         </tr>;
       })}</tbody></table></div>}
     </section>
