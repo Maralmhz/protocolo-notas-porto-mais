@@ -44,6 +44,42 @@ export async function GET(req, { params }) {
   }
 }
 
+export async function PATCH(req, { params }) {
+  try {
+    await ensureTables();
+    const { id } = await params;
+    const body = await req.json();
+    const [current] = await sql`SELECT * FROM compras_ordens WHERE id=${id}`;
+    if (!current) return Response.json({ error: 'Ordem não encontrada.' }, { status: 404 });
+    if (current.status === 'Cancelada') return Response.json({ error: 'Não é possível editar uma ordem cancelada.' }, { status: 409 });
+    const comprador = String(body.comprador || '').trim();
+    const fornecedor = String(body.fornecedor || '').trim();
+    const itens = Array.isArray(body.itens) ? body.itens : [];
+    const total = Number(body.total);
+    const frete = Number(body.frete || 0);
+    if (!comprador || !fornecedor || !itens.length || !Number.isFinite(total) || total <= 0 || !Number.isFinite(frete) || frete < 0) {
+      return Response.json({ error: 'Preencha comprador, fornecedor e ao menos um item válido.' }, { status: 400 });
+    }
+    const [sum] = await sql`SELECT COALESCE(SUM(valor),0)::numeric(12,2) AS total_pago FROM compras_pagamentos WHERE ordem_id=${id}`;
+    const totalPago = Number(sum.total_pago || 0);
+    if (total < totalPago) return Response.json({ error: 'O novo total não pode ser menor que o valor já pago.' }, { status: 400 });
+    const forma = String(body.forma_pagamento || '').trim();
+    const chave = forma === 'PIX' ? String(body.chave_pix || '').trim() : '';
+    await sql`UPDATE compras_ordens SET data_ordem=${body.data_ordem || current.data_ordem},
+      comprador=${comprador}, placa=${String(body.placa || '').trim()}, fornecedor=${fornecedor},
+      itens=${JSON.stringify(itens)}, frete=${frete}, total=${total},
+      observacao=${String(body.observacao || '').trim()}, forma_pagamento=${forma},
+      chave_pix=${chave}, atualizado_em=NOW() WHERE id=${id}`;
+    await sql`INSERT INTO compras_historico (ordem_id, acao, descricao, responsavel)
+      VALUES (${id}, 'Ordem editada', 'Dados da ordem, itens e condições de pagamento foram atualizados. Chave PIX: ' || CASE WHEN ${chave} = '' THEN 'não informada' ELSE ${chave} END, ${comprador})`;
+    const [updated] = await sql`SELECT * FROM compras_ordens WHERE id=${id}`;
+    return Response.json(updated);
+  } catch (error) {
+    console.error('Erro ao editar ordem de compra:', error);
+    return Response.json({ error: 'Não foi possível editar a ordem de compra.' }, { status: 500 });
+  }
+}
+
 export async function PUT(req, { params }) {
   try {
     await ensureTables();
