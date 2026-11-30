@@ -55,6 +55,28 @@ async function ensureTables() {
         status text, acordo_realizado text, origem_planilha_linha text
       )`;
   }
+
+  // Corrige processos antigos cuja situação ficou como "Em acompanhamento",
+  // mas cujo campo de detalhe já registra localização ou negativa.
+  await sql`UPDATE roubos_furtos
+    SET status = CASE
+      WHEN status_detalhe ILIKE '%NEGAD%' OR observacao_complementar ILIKE '%NEGAD%' THEN 'Negado'
+      WHEN status_detalhe ILIKE '%ACHOU%' OR status_detalhe ILIKE '%LOCALIZ%'
+        OR status_detalhe ILIKE '%ENCONTR%' OR status_detalhe ILIKE '%RECUPER%'
+        OR observacao_complementar ILIKE '%ACHOU%' OR observacao_complementar ILIKE '%LOCALIZ%'
+        OR observacao_complementar ILIKE '%ENCONTR%' OR observacao_complementar ILIKE '%RECUPER%'
+        THEN 'Achou veículo'
+      ELSE status
+    END,
+    atualizado_em = NOW()
+    WHERE status = 'Em acompanhamento'
+      AND (
+        status_detalhe ILIKE '%NEGAD%' OR observacao_complementar ILIKE '%NEGAD%'
+        OR status_detalhe ILIKE '%ACHOU%' OR status_detalhe ILIKE '%LOCALIZ%'
+        OR status_detalhe ILIKE '%ENCONTR%' OR status_detalhe ILIKE '%RECUPER%'
+        OR observacao_complementar ILIKE '%ACHOU%' OR observacao_complementar ILIKE '%LOCALIZ%'
+        OR observacao_complementar ILIKE '%ENCONTR%' OR observacao_complementar ILIKE '%RECUPER%'
+      )`;
 }
 
 export async function GET(req) {
