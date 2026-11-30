@@ -9,12 +9,12 @@ const vazio = {
   financeiro_lancado_em:'', status_detalhe:'', observacao_complementar:'',
   status:'Em acompanhamento', acordo_realizado:false, acordo_em:''
 };
-const situacoes = ['Em acompanhamento','Achou veículo','Negado','Acordo realizado','Encerrado'];
+const situacoes = ['Em acompanhamento','Achou veículo','Negado','Acordo realizado','Evento finalizado'];
 const statusNormalizado = status => String(status || '').trim();
 const textoChave = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase();
 const situacaoEfetiva = row => {
   const atual = statusNormalizado(row.status);
-  if (['Negado','Achou veículo','Veículo localizado','Acordo realizado','Encerrado'].includes(atual)) return atual;
+  if (['Negado','Achou veículo','Veículo localizado','Acordo realizado','Evento finalizado','Encerrado'].includes(atual)) return atual;
   const detalhe = textoChave([row.status_detalhe,row.observacao_complementar].join(' '));
   if (detalhe.includes('NEGAD')) return 'Negado';
   if (/(ACHOU|LOCALIZ|ENCONTR|RECUPER)/.test(detalhe)) return 'Achou veículo';
@@ -22,7 +22,7 @@ const situacaoEfetiva = row => {
 };
 const statusAchou = status => ['Achou veículo','Veículo localizado'].includes(statusNormalizado(status));
 const statusNegado = status => statusNormalizado(status) === 'Negado';
-const statusFinalizado = row => Boolean(row.acordo_realizado) || ['Acordo realizado','Encerrado'].includes(situacaoEfetiva(row)) || statusAchou(situacaoEfetiva(row)) || statusNegado(situacaoEfetiva(row));
+const statusFinalizado = row => Boolean(row.acordo_realizado) || ['Acordo realizado','Evento finalizado','Encerrado'].includes(situacaoEfetiva(row)) || statusAchou(situacaoEfetiva(row)) || statusNegado(situacaoEfetiva(row));
 
 function isoDate(value) {
   if (!value) return '';
@@ -58,7 +58,7 @@ function prazoInfo(row) {
         ? 'Finalizado · negado'
         : statusAchou(situacao)
           ? 'Finalizado · veículo localizado'
-          : 'Encerrado';
+           : 'Evento finalizado';
     return { tipo:'concluido', texto, restante, alertaEm, limite };
   }
   if (restante < 0) return { tipo:'vencido', texto:'Prazo de 90 dias vencido', restante, alertaEm, limite };
