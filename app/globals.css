@@ -394,3 +394,33 @@ label{display:block;font-weight:700;font-size:12px;color:#42556e}input,textarea,
 .rf-table tbody tr.rf-row-denied>td{background:#ffcaca!important;border-bottom-color:#ee9999!important;color:#791018!important}.rf-table tbody tr.rf-row-denied>td:first-child{border-left:5px solid #c90016!important}.rf-table tbody tr.rf-row-denied .rf-status.denied{background:#b90016!important;color:#fff!important}
 .rf-table tbody tr.rf-row-found>td{background:#ffed9b!important;border-bottom-color:#e8d16a!important;color:#604800!important}.rf-table tbody tr.rf-row-found>td:first-child{border-left:5px solid #d39b00!important}.rf-table tbody tr.rf-row-found .rf-status.found{background:#b77b00!important;color:#fff!important}
 @media(max-width:600px){.rf-alert-center{padding:12px}.rf-alert-item{align-items:flex-start;flex-direction:column}.rf-alert-date{text-align:left}}
+
+
+/* Cor aplicada à linha inteira da tabela, inclusive durante o hover */
+.rf-table tbody tr.rf-row-denied > td,
+.rf-table tbody tr.rf-row-denied:hover > td {
+  background: #ffb3b8 !important;
+  background-color: #ffb3b8 !important;
+  color: #74101a !important;
+  border-bottom-color: #ef858d !important;
+}
+.rf-table tbody tr.rf-row-found > td,
+.rf-table tbody tr.rf-row-found:hover > td {
+  background: #ffe36e !important;
+  background-color: #ffe36e !important;
+  color: #5b4300 !important;
+  border-bottom-color: #e4c348 !important;
+}
+.rf-table tbody tr.rf-row-done > td,
+.rf-table tbody tr.rf-row-done:hover > td {
+  background: #bfe8c8 !important;
+  background-color: #bfe8c8 !important;
+  color: #15552c !important;
+  border-bottom-color: #91c99f !important;
+}
+.rf-table tbody tr.rf-row-denied > td:first-child { border-left: 5px solid #c90016 !important; }
+.rf-table tbody tr.rf-row-found > td:first-child { border-left: 5px solid #d39b00 !important; }
+.rf-table tbody tr.rf-row-done > td:first-child { border-left: 5px solid #238348 !important; }
+.rf-table tbody tr.rf-row-denied .rf-status.denied { background:#a90d19!important;color:#fff!important; }
+.rf-table tbody tr.rf-row-found .rf-status.found { background:#a87400!important;color:#fff!important; }
+.rf-table tbody tr.rf-row-done .rf-status.done { background:#237341!important;color:#fff!important; }
