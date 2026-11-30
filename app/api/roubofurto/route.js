@@ -40,19 +40,19 @@ async function ensureTables() {
       data_lancamento:r[0], associado:r[1], veiculo:r[2], placa:r[3], valor:r[4],
       data_indenizacao:r[5], valor_a_pagar:r[6], provisao_status:r[7],
       financeiro_lancado_em:r[8], status_detalhe:r[9], observacao_complementar:r[10],
-      status:r[11], origem_planilha_linha:i+3
+      status:r[11], acordo_realizado:Boolean(r[10] && String(r[10]).toUpperCase().includes('FEITO ACORDO')), origem_planilha_linha:i+3
     }));
     await sql`INSERT INTO roubos_furtos
       (data_lancamento, associado, veiculo, placa, valor, data_indenizacao, valor_a_pagar,
-       provisao_status, financeiro_lancado_em, status_detalhe, observacao_complementar, status, origem_planilha_linha)
+       provisao_status, financeiro_lancado_em, status_detalhe, observacao_complementar, status, acordo_realizado, origem_planilha_linha)
       SELECT x.data_lancamento::date, x.associado, x.veiculo, x.placa, x.valor::numeric,
        x.data_indenizacao::date, x.valor_a_pagar, x.provisao_status, x.financeiro_lancado_em::date,
-       x.status_detalhe, x.observacao_complementar, x.status, x.origem_planilha_linha::int
+       x.status_detalhe, x.observacao_complementar, x.status, x.acordo_realizado::boolean, x.origem_planilha_linha::int
       FROM jsonb_to_recordset(${JSON.stringify(payload)}::jsonb) AS x(
         data_lancamento text, associado text, veiculo text, placa text, valor text,
         data_indenizacao text, valor_a_pagar text, provisao_status text,
         financeiro_lancado_em text, status_detalhe text, observacao_complementar text,
-        status text, origem_planilha_linha text
+        status text, acordo_realizado text, origem_planilha_linha text
       )`;
   }
 }
