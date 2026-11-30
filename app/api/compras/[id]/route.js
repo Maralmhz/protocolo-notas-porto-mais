@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless';
+import { timingSafeEqual } from 'node:crypto';
 const sql = neon(process.env.DATABASE_URL);
 
 async function ensureTables() {
@@ -117,5 +118,29 @@ export async function PUT(req, { params }) {
   } catch (error) {
     console.error('Erro ao atualizar ordem de compra:', error);
     return Response.json({ error: 'Não foi possível registrar a atualização.' }, { status: 500 });
+  }
+}
+
+export async function DELETE(req, { params }) {
+  try {
+    await ensureTables();
+    const { id } = await params;
+    const body = await req.json().catch(() => ({}));
+    const submitted = String(body.senha || '');
+    const expected = String(process.env.PORTAL_MODULE_PIN || '');
+    const a = Buffer.from(submitted);
+    const b = Buffer.from(expected);
+    if (!expected || a.length !== b.length || !timingSafeEqual(a, b)) {
+      return Response.json({ error: 'Senha incorreta. A exclusão exige a senha de autorização.' }, { status: 403 });
+    }
+    const [ordem] = await sql`SELECT id FROM compras_ordens WHERE id=${id}`;
+    if (!ordem) return Response.json({ error: 'Ordem não encontrada.' }, { status: 404 });
+    await sql`DELETE FROM compras_pagamentos WHERE ordem_id=${id}`;
+    await sql`DELETE FROM compras_historico WHERE ordem_id=${id}`;
+    await sql`DELETE FROM compras_ordens WHERE id=${id}`;
+    return Response.json({ ok: true, id: Number(id) });
+  } catch (error) {
+    console.error('Erro ao excluir ordem de compra:', error);
+    return Response.json({ error: 'Não foi possível excluir a ordem de compra.' }, { status: 500 });
   }
 }
