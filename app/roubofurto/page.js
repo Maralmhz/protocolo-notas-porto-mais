@@ -41,8 +41,15 @@ function prazoInfo(row) {
   const restante = Math.ceil((dateUTC(row.data_indenizacao) - hojeUTC)/86400000);
   const alertaEm = addDays(row.data_indenizacao,-30);
   const limite = isoDate(row.data_indenizacao);
-  if (row.acordo_realizado || row.status === 'Acordo realizado' || row.status === 'Encerrado' || row.status === 'Negado') {
-    return { tipo:'concluido', texto:row.status === 'Negado' ? 'Negado' : (row.acordo_realizado || row.status === 'Acordo realizado' ? 'Acordo realizado' : 'Encerrado'), restante, alertaEm, limite };
+  if (statusFinalizado(row)) {
+    const texto = row.acordo_realizado || statusNormalizado(row.status) === 'Acordo realizado'
+      ? 'Acordo realizado'
+      : statusNegado(row.status)
+        ? 'Finalizado · negado'
+        : statusAchou(row.status)
+          ? 'Finalizado · veículo localizado'
+          : 'Encerrado';
+    return { tipo:'concluido', texto, restante, alertaEm, limite };
   }
   if (restante < 0) return { tipo:'vencido', texto:'Prazo de 90 dias vencido', restante, alertaEm, limite };
   if (restante <= 30) return { tipo:'alerta', texto:restante === 0 ? 'Prazo final hoje' : 'Preparar acordo · ' + restante + ' dias', restante, alertaEm, limite };
