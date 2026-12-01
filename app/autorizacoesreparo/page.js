@@ -134,6 +134,15 @@ export default function AutorizacoesReparo() {
   .repair-footer{font-size:8px!important;padding-top:10px!important}
  }
 
+ /* Evita duplicidade na tela: o valor alternativo só existe para impressão */
+ @media screen{
+  .repair-sheet .repair-print{display:none!important}
+  .repair-sheet .repair-grid label{display:block}
+ }
+ @media print{
+  .repair-sheet .repair-grid input,.repair-sheet .repair-grid select{display:none!important}
+  .repair-sheet .repair-grid .repair-print{display:block!important}
+ }
  /* Ações do histórico e apresentação em blocos */
  .repair-history-buttons{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
  .repair-history-buttons button{white-space:nowrap;min-width:108px}
