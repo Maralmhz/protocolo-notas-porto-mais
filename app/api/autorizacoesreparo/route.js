@@ -76,3 +76,18 @@ export async function PATCH(req) {
     return Response.json({ error: 'Não foi possível atualizar a autorização.' }, { status: 500 });
   }
 }
+
+
+export async function DELETE(req) {
+  try {
+    await prepararBanco();
+    const { id } = await req.json();
+    if (!id) return Response.json({ error: 'Informe a autorização que deseja apagar.' }, { status: 400 });
+    const [excluida] = await sql`DELETE FROM autorizacoes_reparo WHERE id = ${id} RETURNING id`;
+    if (!excluida) return Response.json({ error: 'Autorização não encontrada.' }, { status: 404 });
+    return Response.json({ success: true, id: excluida.id });
+  } catch (error) {
+    console.error('Erro ao apagar autorização:', error);
+    return Response.json({ error: 'Não foi possível apagar a autorização.' }, { status: 500 });
+  }
+}
