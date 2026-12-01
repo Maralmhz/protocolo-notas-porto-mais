@@ -49,6 +49,7 @@ export default function AutorizacoesReparo() {
    if(!r.ok)throw new Error('Não foi possível salvar a autorização.');await carregarDados();setAviso(editandoId?'Alterações salvas automaticamente.':'Autorização salva automaticamente no histórico.');setEditandoId(null);setAtualizadoEm(null);setTimeout(()=>window.print(),150);
   }catch(e){setAviso(e.message||'Erro ao salvar a autorização.');}finally{setSalvando(false);}
  };
+ const excluirAutorizacao=async(a)=>{const d=a.dados||{};const identificacao=[d.placa,d.oficina,d.evento&&('Evento '+d.evento)].filter(Boolean).join(' · ')||'esta autorização';if(!window.confirm('Tem certeza que deseja apagar '+identificacao+'? Esta ação não poderá ser desfeita.'))return;try{const r=await fetch('/api/autorizacoesreparo',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:a.id})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Não foi possível apagar a autorização.');await carregarDados();setAviso('Autorização apagada do histórico.');}catch(e){setAviso(e.message||'Erro ao apagar autorização.');}};
  const carregarAutorizacao=(a,modoEdicao=false)=>{const d=a.dados||{};setEditandoId(modoEdicao?a.id:null);setAtualizadoEm(a.atualizado_em||null);setData(d.data||'');setResponsavel(d.responsavel||'');setOficina(d.oficina||'');setContato(d.contato||'');setEvento(d.evento||'');setAssociado(d.associado||'');setPlaca(d.placa||'');setVeiculo(d.veiculo||'');setAno(d.ano||'');setForma(d.forma||'PIX');setFormaOutra(d.formaOutra||'');setEntidade(d.entidade||'Porto Mais');setMostrarLogo(d.mostrarLogo!==false);setValor(d.valor||'');setParcelamento(d.parcelamento||'À vista');setModalidade(d.modalidade||'Pacote fechado');setObservacoes(d.observacoes||'');setAba('nova');setAviso(modoEdicao?'Editando autorização existente. Ao salvar, o sistema registrará a alteração e a data.':'Autorização carregada para consulta e impressão.');};
  const selecionarOficina=(nome)=>{setOficina(nome);const item=oficinas.find(x=>x.nome.toLowerCase()===nome.toLowerCase());if(item)setContato(item.contato||'');};
 
@@ -63,7 +64,7 @@ export default function AutorizacoesReparo() {
   {aviso && <p className="repair-notice no-print">{aviso}</p>}
   {aba==='historico' ? <section className="repair-history no-print"><div className="repair-history-top"><div><h2>Autorizações salvas</h2><p>Consulte, pesquise e imprima documentos anteriores.</p></div><input value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar por placa, oficina ou evento..."/></div>
    {historico.filter(a=>{const d=a.dados||{};const q=busca.toLowerCase();return [d.placa,d.oficina,d.evento,d.associado].some(v=>String(v||'').toLowerCase().includes(q));}).length===0 ? <p className="repair-empty">Nenhuma autorização encontrada.</p> :
-    historico.filter(a=>{const d=a.dados||{};const q=busca.toLowerCase();return [d.placa,d.oficina,d.evento,d.associado].some(v=>String(v||'').toLowerCase().includes(q));}).map(a=>{const d=a.dados||{};return <article className="repair-history-item" key={a.id}><div><strong>{d.placa||'Sem placa'} · {d.oficina||'Sem oficina'}</strong><span>Evento: {d.evento||'—'} · {d.associado||'—'}</span><small>{d.data?dataBR(d.data):'—'} · {dinheiro(d.valor)}</small>{a.atualizado_em && <small className="repair-updated-tag">Atualizada em {new Date(a.atualizado_em).toLocaleDateString('pt-BR')}</small>}</div><div className="repair-history-buttons"><button onClick={()=>carregarAutorizacao(a)}>Abrir / imprimir</button><button onClick={()=>carregarAutorizacao(a,true)}>Editar</button></div></article>;})}
+    historico.filter(a=>{const d=a.dados||{};const q=busca.toLowerCase();return [d.placa,d.oficina,d.evento,d.associado].some(v=>String(v||'').toLowerCase().includes(q));}).map(a=>{const d=a.dados||{};return <article className="repair-history-item" key={a.id}><div><strong>{d.placa||'Sem placa'} · {d.oficina||'Sem oficina'}</strong><span>Evento: {d.evento||'—'} · {d.associado||'—'}</span><small>{d.data?dataBR(d.data):'—'} · {dinheiro(d.valor)}</small>{a.atualizado_em && <small className="repair-updated-tag">Atualizada em {new Date(a.atualizado_em).toLocaleDateString('pt-BR')}</small>}</div><div className="repair-history-buttons"><button className="repair-open-btn" onClick={()=>carregarAutorizacao(a)}>Abrir / imprimir</button><button className="repair-edit-btn" onClick={()=>carregarAutorizacao(a,true)}>Editar</button><button className="repair-delete-btn" onClick={()=>excluirAutorizacao(a)}>Apagar</button></div></article>;})}
   </section> : <><article className="repair-sheet">
    {atualizadoEm && <div className="repair-updated-banner">DOCUMENTO ATUALIZADO EM {new Date(atualizadoEm).toLocaleDateString('pt-BR')}</div>}<header className="repair-header">{mostrarLogo && <img src="/pmais.jpeg" alt="Porto Mais"/>}<div className="repair-title-block"><h2>AUTORIZAÇÃO DE REPARO</h2><label>Data de emissão<input type="date" value={data} onChange={e=>setData(e.target.value)}/><span className="repair-print">{dataBR(data)}</span></label></div><div className="repair-brand-controls no-print"><label>Empresa / associação<input value={entidade} onChange={e=>setEntidade(e.target.value)} placeholder="Nome da empresa ou associação"/></label><label className="repair-logo-toggle"><input type="checkbox" checked={mostrarLogo} onChange={e=>setMostrarLogo(e.target.checked)}/> Exibir logo Porto Mais</label></div><div className="repair-print repair-company-print">{entidade || '—'}</div></header>
    <section className="repair-grid">
@@ -131,6 +132,21 @@ export default function AutorizacoesReparo() {
   .repair-signatures strong{font-size:10px!important}
   .repair-signatures small{font-size:9px!important}
   .repair-footer{font-size:8px!important;padding-top:10px!important}
+ }
+
+ /* Ações do histórico e apresentação em blocos */
+ .repair-history-buttons{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+ .repair-history-buttons button{white-space:nowrap;min-width:108px}
+ .repair-history-buttons .repair-open-btn{background:#174b7d;color:#fff}
+ .repair-history-buttons .repair-edit-btn{background:#e7edf5;color:#173b62}
+ .repair-history-buttons .repair-delete-btn{background:#fff0f0;color:#b42332;border:1px solid #f1c5ca}
+ .repair-grid label,.repair-observations{background:#f5f8fc;border:1px solid #e1e8f0;border-radius:10px;padding:12px 14px;color:#253e5a;font-weight:800;line-height:1.45}
+ .repair-grid input,.repair-grid select,.repair-observations textarea{background:#fff}
+ .repair-print{font-weight:700}
+ @media(max-width:650px){.repair-history-buttons{width:100%;display:grid;grid-template-columns:1fr 1fr}.repair-history-buttons button{min-width:0}.repair-history-buttons .repair-delete-btn{grid-column:1/-1}}
+ @media print{
+  .repair-grid label,.repair-observations{display:block!important;background:#f4f7fb!important;border:1px solid #dce5ef!important;border-radius:7px!important;padding:8px 10px!important;font-size:9.5px!important;font-weight:800!important;color:#29445f!important;break-inside:avoid;page-break-inside:avoid}
+  .repair-print{display:block!important;font-size:10.5px!important;line-height:1.5!important;font-weight:700!important;color:#1c3048!important;margin-top:7px!important;padding-top:6px!important;border-top:1px solid #dbe3ec!important;white-space:pre-wrap;overflow-wrap:anywhere}
  }
  `}</style>
  </AuthGate>;
