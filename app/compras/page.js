@@ -85,15 +85,26 @@ export default function Compras() {
     try {
       const payload = { data_ordem: date, comprador: buyer, placa: plate, fornecedor: supplier, forma_pagamento: formaPagamento, chave_pix: formaPagamento === 'PIX' ? chavePix.trim() : '', frete: numeric(freight), itens: validItems, total, observacao };
       const response = await fetch(editingId ? `/api/compras/${editingId}` : '/api/compras', { method: editingId ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Não foi possível salvar a ordem.');
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Falha ao salvar a ordem (HTTP ${response.status}).`);
       const savedId = editingId || data.id;
+      if (!savedId) throw new Error('A API não retornou o número da ordem. Confira o acompanhamento antes de tentar novamente.');
+
+      // Busca novamente o registro já persistido para imprimir exatamente os dados gravados.
+      const savedResponse = await fetch(`/api/compras/${savedId}`, { cache: 'no-store' });
+      const savedData = await savedResponse.json().catch(() => ({}));
+      if (!savedResponse.ok || !savedData.ordem) {
+        throw new Error(savedData.error || 'A ordem foi enviada, mas não foi possível recuperar os dados para impressão. Confira o acompanhamento.');
+      }
+
+      setPrintingOrder(savedData.ordem);
       await loadOrders();
       setSelected(savedId);
       setTab('nova');
       setEditingId(null);
       setMessage(`Ordem #${savedId} ${editingId ? 'atualizada' : 'salva'} com sucesso. Abrindo impressão...`);
-      window.setTimeout(() => window.print(), 250);
+      // Aguarda o React renderizar a folha de impressão antes de abrir a janela.
+      window.setTimeout(() => window.requestAnimationFrame(() => window.print()), 400);
     } catch (error) { setMessage(error.message); }
     finally { setSaving(false); }
   }
