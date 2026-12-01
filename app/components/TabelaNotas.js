@@ -73,8 +73,8 @@ export default function TabelaNotas({ notas = [], loading, canManage = false, on
 
 const actionGridStyle = { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px", width: "100%", boxSizing: "border-box" };
 const gridButtonStyle = { display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minWidth: 0, minHeight: "30px", boxSizing: "border-box", padding: "5px 3px", border: "1px solid", borderRadius: "5px", cursor: "pointer", fontSize: "10px", lineHeight: 1.1, fontWeight: 700, whiteSpace: "nowrap" };
-const dateHeaderStyle = { ...thStyle, width: "82px", minWidth: "82px", maxWidth: "82px", padding: "8px 4px", textAlign: "center" };
-const dateCellStyle = { ...tdStyle, width: "82px", minWidth: "82px", maxWidth: "82px", padding: "8px 4px", textAlign: "center", fontVariantNumeric: "tabular-nums" };
 const thStyle = { padding: "8px 10px", textAlign: "left", fontWeight: "600", color: "#495057", cursor: "pointer", userSelect: "none", whiteSpace: "nowrap" };
 const tdStyle = { padding: "8px 10px", color: "#333", whiteSpace: "nowrap", verticalAlign: "middle" };
+const dateHeaderStyle = { ...thStyle, width: "82px", minWidth: "82px", maxWidth: "82px", padding: "8px 4px", textAlign: "center" };
+const dateCellStyle = { ...tdStyle, width: "82px", minWidth: "82px", maxWidth: "82px", padding: "8px 4px", textAlign: "center", fontVariantNumeric: "tabular-nums" };
 function actionButtonStyle(color) { return { padding: "6px 9px", backgroundColor: color, color: "white", border: "none", borderRadius: "4px", cursor: "pointer", fontSize: "12px", fontWeight: "500", whiteSpace: "nowrap" }; }
