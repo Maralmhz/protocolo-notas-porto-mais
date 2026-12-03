@@ -3,78 +3,58 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const rotas = [
+  { nome: "Início", caminho: "/" },
+  { nome: "Eventos", caminho: "/controledeeventos" },
+  { nome: "Notas fiscais", caminho: "/notasfiscais" },
+  { nome: "Ordens de compra", caminho: "/ordensdecompra" },
+  { nome: "Salvados", caminho: "/salvados" },
+  { nome: "Roubo e furto", caminho: "/roubofurto" },
+  { nome: "Autorizações de reparo", caminho: "/autorizacoesreparo" },
+];
+
 export default function MenuPrincipal() {
   const pathname = usePathname();
-
-  const rotas = [
-    { nome: "Protocolo", caminho: "/protocolo" },
-    { nome: "Financeiro", caminho: "/financeiro" },
-    { nome: "Eventos", caminho: "/eventos" },
-    { nome: "Salvados", caminho: "/salvados" },
-  ];
 
   return (
     <header style={{
       width: "100%",
-      backgroundColor: "#0B3D91",
+      background: "linear-gradient(110deg,#071a35,#0c2d55)",
       color: "white",
-      boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
+      boxShadow: "0 2px 8px rgba(0,0,0,.14)",
       position: "sticky",
       top: 0,
       zIndex: 100,
     }}>
-      <div style={{
-        maxWidth: "1400px",
-        margin: "0 auto",
-        padding: "0 20px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        height: "60px",
-        flexWrap: "wrap",
-      }}>
-        <div style={{
-          fontSize: "18px",
-          fontWeight: "700",
-          letterSpacing: "0.5px",
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-        }}>
-          <span>Porto Mais</span>
-        </div>
-
-        <nav style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          overflowX: "auto",
-        }}>
+      <div className="menu-wrap">
+        <Link href="/" className="menu-brand">
+          <span><strong>PORTAL DE EVENTOS</strong><small>PORTO MAIS</small></span>
+        </Link>
+        <nav aria-label="Navegação principal">
           {rotas.map((rota) => {
-            const ativo = pathname === rota.caminho;
+            const ativo = rota.caminho === "/"
+              ? pathname === "/"
+              : pathname === rota.caminho || pathname.startsWith(rota.caminho + "/");
             return (
-              <Link
-                key={rota.caminho}
-                href={rota.caminho}
-                style={{
-                  display: "inline-block",
-                  padding: "8px 16px",
-                  borderRadius: "6px",
-                  color: ativo ? "#0B3D91" : "white",
-                  backgroundColor: ativo ? "white" : "transparent",
-                  textDecoration: "none",
-                  fontSize: "14px",
-                  fontWeight: ativo ? "600" : "500",
-                  transition: "all 0.2s ease",
-                  whiteSpace: "nowrap",
-                }}
-              >
+              <Link key={rota.caminho} href={rota.caminho} aria-current={ativo ? "page" : undefined}
+                className={ativo ? "nav-link active" : "nav-link"}>
                 {rota.nome}
               </Link>
             );
           })}
         </nav>
       </div>
+      <style jsx>{`
+        .menu-wrap{max-width:1500px;min-height:66px;margin:auto;padding:8px 24px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+        .menu-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex-shrink:0}
+        .menu-brand strong{display:block;font-size:11px;letter-spacing:.8px}
+        .menu-brand small{display:block;font-size:9px;letter-spacing:1.8px;color:#a9bfd9;margin-top:3px}
+        nav{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:thin}
+        .nav-link{white-space:nowrap;text-decoration:none;color:#c5d3e4;font-size:11px;font-weight:600;padding:10px 12px;border-radius:7px;transition:background .15s,color .15s}
+        .nav-link:hover{background:#ffffff12;color:#fff}
+        .nav-link.active{background:#fff;color:#123d70;box-shadow:inset 0 -2px #e3424c}
+        @media(max-width:760px){.menu-wrap{align-items:flex-start;flex-direction:column;gap:9px;padding:10px 14px}nav{width:100%;padding-bottom:2px}.nav-link{padding:8px 10px;font-size:10px}}
+      `}</style>
     </header>
   );
 }

@@ -1,11 +1,22 @@
 import { neon } from '@neondatabase/serverless';
+import { timingSafeEqual } from 'node:crypto';
 const sql = neon(process.env.DATABASE_URL);
+
+function pinCorreto(informado, esperado) {
+  if (typeof informado !== 'string' || typeof esperado !== 'string' || !informado || !esperado) return false;
+  const a = Buffer.from(informado);
+  const b = Buffer.from(esperado);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export async function PUT(req, { params }) {
   const { id } = await params;
   const body = await req.json();
   const { acao, setor, ...campos } = body;
   try {
+    if (acao === 'assinar' && !pinCorreto(String(body.pin || ''), process.env.NF_SIGNATURE_PIN)) {
+      return Response.json({ error: 'Senha de assinatura incorreta' }, { status: 403 });
+    }
     if (acao === 'assinar') {
       const [row] = await sql`
         UPDATE notas_fiscais
@@ -33,8 +44,7 @@ export async function PUT(req, { params }) {
 
 export async function DELETE(req, { params }) {
   const { id } = await params;
-  const body = await req.json().catch(() => ({}));
-  if (body.pin !== '1010') return Response.json({ error: 'PIN incorreto' }, { status: 403 });
+  await req.json().catch(() => ({}));
   try {
     const [row] = await sql`DELETE FROM notas_fiscais WHERE id = ${id} RETURNING id`;
     if (!row) return Response.json({ error: 'Nota não encontrada' }, { status: 404 });

@@ -123,10 +123,7 @@ export async function PUT(req, { params }) {
 
 export async function DELETE(req, { params }) {
   const { id } = await params;
-  const body = await req.json().catch(() => ({}));
-  if (body.pin !== '2020') {
-    return Response.json({ error: 'PIN incorreto' }, { status: 403 });
-  }
+  await req.json().catch(() => ({}));
   await sql`DELETE FROM financeiro_lancamentos WHERE id = ${id}`;
   return Response.json({ ok: true });
 }
