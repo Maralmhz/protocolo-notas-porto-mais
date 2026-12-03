@@ -10,7 +10,7 @@ const dataBR = v => v ? String(v).split('-').reverse().join('/') : '—';
 const dinheiro = v => { const n = Number(String(v || '').replace(/\./g,'').replace(',','.')); return Number.isFinite(n) ? n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) : 'R$ 0,00'; };
 
 function RepairField({label,value,onChange,placeholder='',type='text',wide=false}) {
- return <label className={wide?'repair-wide':''}>{label}<input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/><span className="repair-print">{value || '—'}</span></label>;
+ return <label className={wide?'repair-wide repair-cell':'repair-cell'}><span className="repair-cell-label">{label}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/><span className="repair-print">{value || '—'}</span></label>;
 }
 
 export default function AutorizacoesReparo() {
@@ -77,7 +77,7 @@ export default function AutorizacoesReparo() {
      <h3>IDENTIFICAÇÃO DA AUTORIZAÇÃO</h3>
      <div className="repair-field-pair">
       <RepairField label="Responsável pela autorização" value={responsavel} onChange={setResponsavel} placeholder="Nome do responsável"/>
-      <label>Oficina / razão social<input list="repair-oficinas" value={oficina} onChange={e=>selecionarOficina(e.target.value)} placeholder="Digite ou selecione uma oficina"/><datalist id="repair-oficinas">{oficinas.map(o=><option key={o.id} value={o.nome}/>)}</datalist><span className="repair-print">{oficina||'—'}</span></label>
+      <label className="repair-cell"><span className="repair-cell-label">Oficina / razão social</span><input list="repair-oficinas" value={oficina} onChange={e=>selecionarOficina(e.target.value)} placeholder="Digite ou selecione uma oficina"/><datalist id="repair-oficinas">{oficinas.map(o=><option key={o.id} value={o.nome}/>)}</datalist><span className="repair-print">{oficina||'—'}</span></label>
       <RepairField label="Contato da oficina" value={contato} onChange={setContato} placeholder="Telefone ou e-mail"/>
       <RepairField label="Número do evento" value={evento} onChange={setEvento} placeholder="Identificação do evento"/>
       <div className="repair-field-full"><RepairField label="Associado / proprietário" value={associado} onChange={setAssociado} placeholder="Nome completo"/></div>
@@ -94,12 +94,12 @@ export default function AutorizacoesReparo() {
     <div className="repair-field-group">
      <h3>CONDIÇÕES FINANCEIRAS</h3>
      <div className="repair-field-finance">
-      <label>Forma de pagamento<select value={forma} onChange={e=>setForma(e.target.value)}>{['PIX','Transferência','Boleto','Hinova','Lumen','Factory','Cartão','A combinar','Outro'].map(x=><option key={x}>{x}</option>)}</select>{forma === 'Outro' && <input className="repair-extra-payment" value={formaOutra} onChange={e=>setFormaOutra(e.target.value)} placeholder="Informe o nome"/>}<span className="repair-print">{forma === 'Outro' ? (formaOutra || 'Outro') : forma}</span></label>
+      <label className="repair-cell"><span className="repair-cell-label">Forma de pagamento</span><select value={forma} onChange={e=>setForma(e.target.value)}>{['PIX','Transferência','Boleto','Hinova','Lumen','Factory','Cartão','A combinar','Outro'].map(x=><option key={x}>{x}</option>)}</select>{forma === 'Outro' && <input className="repair-extra-payment" value={formaOutra} onChange={e=>setFormaOutra(e.target.value)} placeholder="Informe o nome"/>}<span className="repair-print">{forma === 'Outro' ? (formaOutra || 'Outro') : forma}</span></label>
       <RepairField label="Valor total autorizado (R$)" value={valor} onChange={setValor} placeholder="0,00"/>
-      <label>Parcelamento<select value={parcelamento} onChange={e=>setParcelamento(e.target.value)}>{['À vista','2x','3x','4x','5x','6x','Conforme negociação'].map(x=><option key={x}>{x}</option>)}</select><span className="repair-print">{parcelamento}</span></label>
+      <label className="repair-cell"><span className="repair-cell-label">Parcelamento</span><select value={parcelamento} onChange={e=>setParcelamento(e.target.value)}>{['À vista','2x','3x','4x','5x','6x','Conforme negociação'].map(x=><option key={x}>{x}</option>)}</select><span className="repair-print">{parcelamento}</span></label>
      </div>
      <div className="repair-field-modality">
-      <label>Modalidade da negociação<select value={modalidade} onChange={e=>setModalidade(e.target.value)}><option>Pacote fechado</option><option>Mão de obra com peças fornecidas pela associação</option><option>Composição mista conforme orçamento aprovado</option><option>Conforme orçamento aprovado</option></select><span className="repair-print">{modalidade}</span></label>
+      <label className="repair-cell"><span className="repair-cell-label">Modalidade da negociação</span><select value={modalidade} onChange={e=>setModalidade(e.target.value)}><option>Pacote fechado</option><option>Mão de obra com peças fornecidas pela associação</option><option>Composição mista conforme orçamento aprovado</option><option>Conforme orçamento aprovado</option></select><span className="repair-print">{modalidade}</span></label>
      </div>
     </div>
    </section>
@@ -250,10 +250,11 @@ html,body{background:#fff!important;margin:0!important;padding:0!important}
 .repair-field-pair,.repair-field-vehicle,.repair-field-finance{gap:8px 10px!important}
 .repair-grid label,.repair-observations{padding:0!important;background:transparent!important;border:0!important;font-size:8.5px!important}
 .repair-grid label>input,.repair-grid label>select,.repair-observations textarea{display:none!important}
-.repair-print{display:block!important;margin:0!important;padding:7px 9px!important;border:0!important;border-left:1px solid #c8c8c8!important;border-radius:0!important;background:#fff!important;color:#1c3048!important;font-size:9px!important;font-weight:700!important;line-height:1.35!important;white-space:pre-wrap;overflow-wrap:anywhere}
-.repair-grid label{display:grid!important;grid-template-columns:minmax(135px,34%) minmax(0,1fr)!important;align-items:stretch!important;gap:0!important;min-height:31px!important;margin:0!important;padding:0!important;border:1px solid #bfc3c8!important;border-radius:0!important;background:#fff!important;color:#202020!important;font-size:8.5px!important;line-height:1.3!important;font-weight:700!important;overflow:hidden!important}
-.repair-grid label>input,.repair-grid label>select{display:none!important}
-.repair-grid label>.repair-print{min-width:0!important}
+.repair-print{display:block!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;color:#1c3048!important;font-size:9px!important;font-weight:700!important;line-height:1.35!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.repair-grid label.repair-cell{display:grid!important;grid-template-columns:minmax(125px,36%) minmax(0,1fr)!important;align-items:stretch!important;gap:0!important;min-height:32px!important;margin:0!important;padding:0!important;border:1px solid #bfc3c8!important;border-radius:0!important;background:#fff!important;color:#202020!important;font-size:8.5px!important;line-height:1.3!important;font-weight:700!important;overflow:hidden!important}
+.repair-grid label.repair-cell .repair-cell-label{display:flex!important;align-items:center!important;min-width:0!important;padding:6px 8px!important;background:#e5e5e5!important;color:#202020!important;border-right:1px solid #bfc3c8!important;font-size:8.5px!important;font-weight:700!important;white-space:normal!important}
+.repair-grid label.repair-cell>input,.repair-grid label.repair-cell>select{display:none!important}
+.repair-grid label.repair-cell>.repair-print{display:flex!important;align-items:center!important;min-width:0!important;padding:6px 9px!important}
 .repair-field-pair,.repair-field-vehicle,.repair-field-finance{gap:0!important;column-gap:8px!important;row-gap:6px!important}
 .repair-field-full{grid-column:1/-1!important}
 .repair-field-group{padding:10px 12px!important}
