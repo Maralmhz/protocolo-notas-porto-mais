@@ -153,6 +153,7 @@ export default function AutorizacoesReparo() {
 .repair-field-full{grid-column:1/-1;min-width:0}
 .repair-field-modality{margin-top:13px}
 .repair-grid label,.repair-observations{display:block;min-width:0;padding:0;border:0;background:transparent;color:#53677e;font-size:10px;line-height:1.4;font-weight:750}
+.repair-grid label.repair-cell .repair-cell-label{display:flex;align-items:center;min-height:36px;margin:0 0 7px;padding:9px 12px;border:1px solid #bfc3c8;border-radius:6px;background:#e5e5e5;color:#202020;font-size:10px;line-height:1.35;font-weight:800;}
 .repair-grid label>input,.repair-grid label>select,.repair-observations textarea{display:block;width:100%;min-width:0;min-height:43px;margin-top:6px;padding:10px 12px;border:1px solid #d8e1eb;border-radius:8px;background:#f9fbfd;color:#243b55;font:13px Arial,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
 .repair-grid label>input:focus,.repair-grid label>select:focus,.repair-observations textarea:focus{border-color:#4c7da8;background:#fff;box-shadow:0 0 0 3px #174b7d12}
 .repair-grid label>input::placeholder,.repair-observations textarea::placeholder{color:#a1adba}
