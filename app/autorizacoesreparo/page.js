@@ -250,7 +250,15 @@ html,body{background:#fff!important;margin:0!important;padding:0!important}
 .repair-field-pair,.repair-field-vehicle,.repair-field-finance{gap:8px 10px!important}
 .repair-grid label,.repair-observations{padding:0!important;background:transparent!important;border:0!important;font-size:8.5px!important}
 .repair-grid label>input,.repair-grid label>select,.repair-observations textarea{display:none!important}
-.repair-print{display:block!important;margin-top:4px!important;padding:5px 7px!important;border:1px solid #e1e7ee!important;border-radius:4px!important;background:#f7f9fb!important;color:#1c3048!important;font-size:9px!important;font-weight:700!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.repair-print{display:block!important;margin:0!important;padding:7px 9px!important;border:0!important;border-left:1px solid #c8c8c8!important;border-radius:0!important;background:#fff!important;color:#1c3048!important;font-size:9px!important;font-weight:700!important;line-height:1.35!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.repair-grid label{display:grid!important;grid-template-columns:minmax(135px,34%) minmax(0,1fr)!important;align-items:stretch!important;gap:0!important;min-height:31px!important;margin:0!important;padding:0!important;border:1px solid #bfc3c8!important;border-radius:0!important;background:#fff!important;color:#202020!important;font-size:8.5px!important;line-height:1.3!important;font-weight:700!important;overflow:hidden!important}
+.repair-grid label>input,.repair-grid label>select{display:none!important}
+.repair-grid label>.repair-print{min-width:0!important}
+.repair-field-pair,.repair-field-vehicle,.repair-field-finance{gap:0!important;column-gap:8px!important;row-gap:6px!important}
+.repair-field-full{grid-column:1/-1!important}
+.repair-field-group{padding:10px 12px!important}
+.repair-field-group>h3{background:#e5e5e5!important;color:#202020!important;padding:6px 8px!important;border:1px solid #bfc3c8!important;margin-bottom:8px!important}
+.repair-field-group>h3:before{display:none!important}
 .repair-text{margin-top:10px!important}
 .repair-text h3{font-size:8.5px!important;margin-bottom:5px!important;padding-bottom:4px!important}
 .repair-text p,.repair-text li{font-size:8px!important;line-height:1.3!important}
